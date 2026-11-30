@@ -670,7 +670,7 @@ function Initialize-OSDCoreDevice {
     $global:OSDCoreCacheContent = Get-OSDCoreCacheContent
     #=================================================
     # ModuleCoreOperatingSystems
-    $global:ModuleCoreOperatingSystems = Initialize-ModuleCoreOperatingSystems
+    Initialize-ModuleCoreOperatingSystems
     # Validate ModuleCoreOperatingSystems
     if (-not ($global:ModuleCoreOperatingSystems)) {
         throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to load Module Core Operating Systems."

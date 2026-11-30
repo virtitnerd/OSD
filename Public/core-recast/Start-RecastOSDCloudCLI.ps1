@@ -177,7 +177,7 @@ function Start-RecastOSDCloudCLI {
     #=================================================
     # ModuleCoreOperatingSystems
     if (-not ($global:ModuleCoreOperatingSystems)) {
-        $global:ModuleCoreOperatingSystems = Initialize-ModuleCoreOperatingSystems
+        Initialize-ModuleCoreOperatingSystems
     }
     #=================================================
     # OSDCloud Operating Systems
