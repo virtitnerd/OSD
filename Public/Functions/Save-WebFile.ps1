@@ -127,9 +127,9 @@ Author: David Segura - Recast Software
 
         if ($UseWebClient -eq $true) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls1
-            $WebClient = New-Object System.Net.WebClient
-            $WebClient.DownloadFile($SourceUrl, $DestinationFullName)
-            $WebClient.Dispose()
+            $Client = New-Object System.Net.WebClient
+            $Client.DownloadFile($SourceUrl, $DestinationFullName)
+            $Client.Dispose()
         }
         else {
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] cURL Source: $SourceUrl"
