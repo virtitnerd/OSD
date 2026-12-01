@@ -1783,7 +1783,7 @@ function Invoke-OSDCloudCLI {
     if (Test-WebConnection -Uri "google.com") {
         $WebConnection = $True
     }
-    if (!($SSID)){
+    if (!($SSID) -and ($Global:OSDCloud.SetWiFi -ne $false)){
         $SSID = Get-WiFiActiveProfileSSID
         if ($SSID){
             $PSK = Get-WiFiProfileKey -SSID $SSID

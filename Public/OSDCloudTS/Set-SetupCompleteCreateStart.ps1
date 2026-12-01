@@ -2,7 +2,7 @@
     $ScriptsPath = "C:\Windows\Setup\Scripts"
 
     if (!(Test-Path -Path $ScriptsPath)) {
-        New-Item -Path $ScriptsPath
+        New-Item -Path $ScriptsPath -ItemType Directory -Force
     }
 
     $SetupCompleteCmd = "$ScriptsPath\SetupComplete.cmd"
