@@ -128,8 +128,16 @@ Author: David Segura - Recast Software
         if ($UseWebClient -eq $true) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $Client = New-Object System.Net.WebClient
-            $Client.DownloadFile($SourceUrl, $DestinationFullName)
-            $Client.Dispose()
+            try {
+                $Client.DownloadFile($SourceUrl, $DestinationFullName)
+            }
+            catch {
+                Remove-Item -Path $DestinationFullName -Force -ErrorAction Ignore
+                throw
+            }
+            finally {
+                $Client.Dispose()
+            }
         }
         else {
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] cURL Source: $SourceUrl"
@@ -148,14 +156,13 @@ Author: David Segura - Recast Software
                 Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] HTTP HEAD failed: $($_.Exception.Message)"
             }
 
-            $curlCommandExpression = "& curl.exe --insecure --location --output `"$DestinationFullName`" --url `"$SourceUrl`""
-
+            # Call curl directly so a dollar sign or backtick in the URL or file name is not expanded
             if ($host.name -match 'PowerShell ISE Host') {
                 #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
-                $Quiet = Invoke-Expression ($curlCommandExpression + ' 2>&1')
+                $Quiet = & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl 2>&1
             }
             else {
-                Invoke-Expression $curlCommandExpression
+                & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl
             }
 
             #=================================================
@@ -178,21 +185,19 @@ Author: David Segura - Recast Software
                 Start-Sleep -Seconds $RetryDelaySeconds
                 $RetryDelaySeconds *= 2 # retry with exponential backoff
                 $RetryCount += 1
-                $curlCommandExpression = "& curl.exe --insecure --location --continue-at - --output `"$DestinationFullName`" --url `"$SourceUrl`""
-
                 if ($host.name -match 'PowerShell ISE Host') {
                     #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
-                    $Quiet = Invoke-Expression ($curlCommandExpression + ' 2>&1')
+                    $Quiet = & curl.exe --insecure --location --continue-at - --output $DestinationFullName --url $SourceUrl 2>&1
                 }
                 else {
-                    Invoke-Expression $curlCommandExpression
+                    & curl.exe --insecure --location --continue-at - --output $DestinationFullName --url $SourceUrl
                 }
             }
 
             if ($localExists -and ((Get-Item $DestinationFullName).Length -lt $remoteLength)) {
                 Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Download is incomplete after $RetryCount retries."
-                Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Could not download $DestinationFullName"
-                $null
+                # A truncated file must not be returned as a success, or reused by the next call without -Overwrite
+                Remove-Item -Path $DestinationFullName -Force -ErrorAction Ignore
             }
         }
         #=================================================
