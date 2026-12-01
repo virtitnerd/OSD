@@ -311,7 +311,7 @@ function Start-OSDCloud {
     #=================================================
     #	-Screenshot
     #=================================================
-    if ($PSBoundParameters.ContainsKey('Screenshot')) {
+    if ($Screenshot.IsPresent) {
         $Global:StartOSDCloud.ScreenshotCapture = $true
         Start-ScreenPNGProcess -Directory $Global:StartOSDCloud.ScreenshotPath
     }

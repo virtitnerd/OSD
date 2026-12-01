@@ -98,7 +98,7 @@ function Get-OSDCloudTemplateNames {
     #region Build Array
     $Results = @()
     [System.Array]$Results = 'default'
-    [System.Array]$Results += Get-ChildItem -Path "$env:ProgramData\OSDCloud\Templates" | Where-Object { $_.PsIsContainer -eq $true } | Select-Object -ExpandProperty Name
+    [System.Array]$Results += Get-ChildItem -Path "$env:ProgramData\OSDCloud\Templates" -ErrorAction Ignore | Where-Object { $_.PsIsContainer -eq $true } | Select-Object -ExpandProperty Name
 
     #region OSDeploy Compatibility
     if (Test-Path "$env:ProgramData\OSDeploy\MyBootMedia") {

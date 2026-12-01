@@ -927,7 +927,7 @@ function Invoke-OSDCloudCLI {
                 if (!(Test-Path 'C:\OSDCloud\OS')) {
                     New-Item -Path 'C:\OSDCloud\OS' -ItemType Directory -Force -ErrorAction Stop | Out-Null
                 }
-                if ($Global:OSDCloud.ImageFileSource.FullName -match ".swm"){
+                if ($Global:OSDCloud.ImageFileSource.FullName -match "\.swm$"){
                     Copy-Item -Path "$($Global:OSDCloud.ImageFileSource.Directory.FullName)\*.swm" -Destination 'C:\OSDCloud\OS' -Force -Verbose
                 }
                 else {
@@ -1301,7 +1301,7 @@ function Invoke-OSDCloudCLI {
         }
         #=================================================
         # Build the Params
-        if ($Global:OSDCloud.ImageFileDestination.FullName -match ".swm") {
+        if ($Global:OSDCloud.ImageFileDestination.FullName -match "\.swm$") {
             $ExpandWindowsImage = @{
                 ApplyPath = 'C:\'
                 ErrorAction = 'Stop'

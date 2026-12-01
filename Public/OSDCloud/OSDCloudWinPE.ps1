@@ -549,7 +549,7 @@ PowerShell -Nol -C Initialize-OSDCloudStartnetUpdate
         if ($WinpeVolumes) {
             foreach ($WinpeVolume in $WinpeVolumes) {
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying $WorkspacePath\Media to $($WinpeVolume):\"
-                robocopy "$WorkspacePath\Media" "$($WinpeVolume):\" *.* /e /ndl /np /njh /njs /b /r:0 /w:0 /zb /xd "$RECYCLE.BIN" "System Volume Information"
+                robocopy "$WorkspacePath\Media" "$($WinpeVolume):\" *.* /e /ndl /np /njh /njs /b /r:0 /w:0 /zb /xd '$RECYCLE.BIN' "System Volume Information"
             }
         }
     }
