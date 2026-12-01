@@ -14,7 +14,9 @@ function Set-SetupCompleteSetWiFi {
             if (Test-Path -Path $PSFilePath){
                 Add-Content -Path $PSFilePath ' Write-Host "Creating WiFi Profile"'
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Set-WiFi -SSID `"$SSID`" -PSK `"***********`""
-                Add-Content -Path $PSFilePath "Set-WiFi -SSID `"$SSID`" -PSK `"$PSK`""
+                $SSIDQuoted = "'" + ($SSID -replace "'", "''") + "'"
+                $PSKQuoted = "'" + ($PSK -replace "'", "''") + "'"
+                Add-Content -Path $PSFilePath "Set-WiFi -SSID $SSIDQuoted -PSK $PSKQuoted"
                 Add-Content -Path $PSFilePath "Remove-Item -Path $ConfigPath\WiFi.JSON -Force -Verbose"
                 Add-Content -Path $PSFilePath "Write-Output '-------------------------------------------------------------'"
             }

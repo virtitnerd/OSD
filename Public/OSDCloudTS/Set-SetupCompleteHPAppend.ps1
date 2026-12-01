@@ -31,9 +31,10 @@
             Add-Content -Path $PSFilePath "Write-Output '-------------------------------------------------------------'"
         }            
         if ($Global:OSDCloud.HPTPMUpdate -eq $true){
-            Add-Content -Path $PSFilePath 'if (Get-HPTPMDetermine -ne "False"){Write-Host "Updating TPM Firmware [Invoke-HPTPMEXEDownload and Invoke-HPTPMEXEInstall]" -ForegroundColor Magenta}'
-            Add-Content -Path $PSFilePath 'if (Get-HPTPMDetermine -ne "False"){Invoke-HPTPMEXEDownload}'
-            Add-Content -Path $PSFilePath 'if (Get-HPTPMDetermine -ne "False"){Invoke-HPTPMEXEInstall}'
+            Add-Content -Path $PSFilePath '$HPTPMSoftPaq = Get-HPTPMDetermine'
+            Add-Content -Path $PSFilePath 'if ($HPTPMSoftPaq -and $HPTPMSoftPaq -ne "False"){Write-Host "Updating TPM Firmware [Invoke-HPTPMEXEDownload and Invoke-HPTPMEXEInstall]" -ForegroundColor Magenta}'
+            Add-Content -Path $PSFilePath 'if ($HPTPMSoftPaq -and $HPTPMSoftPaq -ne "False"){Invoke-HPTPMEXEDownload}'
+            Add-Content -Path $PSFilePath 'if ($HPTPMSoftPaq -and $HPTPMSoftPaq -ne "False"){Invoke-HPTPMEXEInstall}'
             Add-Content -Path $PSFilePath "Write-Output '-------------------------------------------------------------'"
         } 
         if ($Global:OSDCloud.HPBIOSUpdate -eq $true){
