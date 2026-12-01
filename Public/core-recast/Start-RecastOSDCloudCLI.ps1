@@ -216,7 +216,7 @@ function Start-RecastOSDCloudCLI {
     # Resolve driver pack metadata for the detected device, with optional manufacturer overrides supplied by the caller.
     if ($PSBoundParameters.ContainsKey('OSDManufacturer')) {
         $global:OSDCoreDevice.OSDManufacturer = $OSDManufacturer
-        $global:OSDCoreDriverPacks = Initialize-ModuleCoreDriverPacks -OSDManufacturer $OSDManufacturer
+        $global:ModuleCoreDriverPacks = Initialize-ModuleCoreDriverPacks -OSDManufacturer $OSDManufacturer
     }
 
     # Resolve driver pack metadata for the detected device, with optional model overrides supplied by the caller.
@@ -229,7 +229,10 @@ function Start-RecastOSDCloudCLI {
         $global:OSDCoreDevice.OSDProduct = $OSDProduct
     }
     $targetSystemId = [string]$global:OSDCoreDevice.OSDProduct
-    $global:OSDCoreDriverPackCloudObject = $global:OSDCoreDriverPacks | Where-Object { [string]$_.SystemId -match $targetSystemId } | Sort-Object -Property ReleaseDate -Descending | Select-Object -First 1
+    $global:OSDCoreDriverPackCloudObject = $null
+    if ($targetSystemId) {
+        $global:OSDCoreDriverPackCloudObject = $global:ModuleCoreDriverPacks | Where-Object { [string]$_.SystemId -match [regex]::Escape($targetSystemId) } | Sort-Object -Property ReleaseDate -Descending | Select-Object -First 1
+    }
     #================================================
     # OSDCoreOperatingSystemCloudObject
     if ($global:OSDCoreOperatingSystemCloudObject) {

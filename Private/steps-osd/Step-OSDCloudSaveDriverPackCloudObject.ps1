@@ -2,9 +2,9 @@ function Step-OSDCloudSaveDriverPackCloudObject {
     [CmdletBinding()]
     param (
         [System.String]
-        $DriverPackName = $global:InvokeOSDCloud.DriverPackName,
+        $DriverPackName = $(if ($global:RecastOSDCloud) { $global:RecastOSDCloud.DriverPackName } else { $global:InvokeOSDCloud.DriverPackName }),
 
-        $DriverPackCloudObject = $global:InvokeOSDCloud.DriverPackCloudObject
+        $DriverPackCloudObject = $(if ($global:RecastOSDCloud) { $global:RecastOSDCloud.DriverPackCloudObject } else { $global:InvokeOSDCloud.DriverPackCloudObject })
     )
     #=================================================
     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)]"
