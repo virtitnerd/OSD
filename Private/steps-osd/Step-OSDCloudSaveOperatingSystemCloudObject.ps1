@@ -129,7 +129,7 @@ function Step-OSDCloudSaveOperatingSystemCloudObject {
     $USBDrive = $null
     if ($OSDCoreDevice.USBVolumes) {
         $USBDrive = $OSDCoreDevice.USBVolumes | Where-Object { ($_.FileSystemLabel -match "OSDCloud|USB-DATA") } | `
-                    Where-Object { $_.SizeGB -ge 16 } | Where-Object { $_.SizeRemainingGB -ge 10 } | Select-Object -First 1
+                    Where-Object { ($_.Size / 1GB) -ge 16 } | Where-Object { ($_.SizeRemaining / 1GB) -ge 10 } | Select-Object -First 1
     }
 
     if ($USBDrive) {
@@ -141,7 +141,7 @@ function Step-OSDCloudSaveOperatingSystemCloudObject {
             $null = New-Item -Path $USBDownloadPath -ItemType Directory -Force
         }
         # Download once to USB cache, then copy local for active deployment usage.
-        $SaveWebFile = Invoke-RecastOSDDownloadFile -SourceUrl $OperatingSystemCloudObject.Url -DestinationDirectory "$USBDownloadPath" -DestinationName $FileName
+        $SaveWebFile = Invoke-RecastOSDDownloadFile -SourceUrl $OperatingSystemCloudObject.Url -DestinationDirectory "$USBDownloadPath" -DestinationName $OperatingSystemCloudObject.FileName
 
         if ($SaveWebFile) {
             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copy Offline OS to $DownloadPath"

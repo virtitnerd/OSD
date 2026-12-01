@@ -119,7 +119,9 @@ function Step-OSDCloudSaveDriverPackCacheObject {
     }
 
     # If destination exists and byte length matches cache, skip recopy.
-    if ($DestinationFile -and $DestinationFile.Length -eq $CacheDriverPack.Length) {
+    # The cache inventory object has SizeMB, not Length, so compare against the cached file itself.
+    $CacheItem = Get-Item -LiteralPath $CacheDriverPack.FullName -ErrorAction SilentlyContinue
+    if ($DestinationFile -and $CacheItem -and (-not $CacheItem.PSIsContainer) -and ($DestinationFile.Length -eq $CacheItem.Length)) {
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Cached file already exists at destination with matching size"
     }
     else {
