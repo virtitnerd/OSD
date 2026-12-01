@@ -30,7 +30,7 @@ function Step-OSDCloudConfirmDeploymentDiskObject {
     else {
         Write-Warning "[$(Get-Date -format s)] Unable to detect a DeploymentDiskObject."
         Write-Warning "[$(Get-Date -format s)] WinPE may need additional Disk, SCSI or Raid Drivers."
-        throw
+        throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to detect a DeploymentDiskObject."
     }
     #=================================================
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
