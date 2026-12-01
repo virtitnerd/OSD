@@ -109,7 +109,7 @@ Author: David Segura - Recast Software
         #=================================================
         #	Download
         #=================================================
-        $SourceUrl = [Uri]::EscapeUriString($SourceUrl.Replace('%', '~')).Replace('~', '%') # Substitute and replace '%' to avoid escaping os Azure SAS tokens
+        $SourceUrl = [Uri]::EscapeUriString($SourceUrl.Replace('%', [string][char]1)).Replace([string][char]1, '%') # Substitute and replace '%' to avoid escaping os Azure SAS tokens, with a character that cannot be in a URL
         Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing file at $SourceUrl"
         #=================================================
         #	Test for WebClient Proxy
