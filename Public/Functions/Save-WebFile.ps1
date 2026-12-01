@@ -126,7 +126,7 @@ Author: David Segura - Recast Software
         }
 
         if ($UseWebClient -eq $true) {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls1
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $Client = New-Object System.Net.WebClient
             $Client.DownloadFile($SourceUrl, $DestinationFullName)
             $Client.Dispose()
