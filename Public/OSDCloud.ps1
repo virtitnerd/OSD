@@ -961,15 +961,15 @@
             Write-Warning "Invoke-OSDCloud was not set properly with an OS to Download"
             Write-Warning "You should be using Start-OSDCloud or Start-OSDCloudGUI"
             Write-Warning "Invoke-OSDCloud should not be run directly unless you know what you are doing"
-            Write-Warning "Windows 10 Enterprise is being downloaded and installed out of convenience only"
+            Write-Warning "The default Windows feature update is being downloaded and installed out of convenience only"
 
             if (!($Global:OSDCloud.GetFeatureUpdate)) {
                 $Global:OSDCloud.GetFeatureUpdate = Get-FeatureUpdate
             }
             if ($Global:OSDCloud.GetFeatureUpdate) {
-                $Global:OSDCloud.GetFeatureUpdate = $Global:OSDCloud.GetFeatureUpdate | Select-Object -Property CreationDate,KBNumber,Title,UpdateOS,UpdateBuild,UpdateArch,FileName, @{Name='SizeMB';Expression={[int]($_.Size /1024/1024)}},FileUri,Hash,AdditionalHash
+                $Global:OSDCloud.GetFeatureUpdate = $Global:OSDCloud.GetFeatureUpdate | Select-Object -Property ReleaseDate,Name,Version,ReleaseID,Architecture,FileName,Url,SHA1,AdditionalHash
                 $Global:OSDCloud.ImageFileName = $Global:OSDCloud.GetFeatureUpdate.FileName
-                $Global:OSDCloud.ImageFileUrl = $Global:OSDCloud.GetFeatureUpdate.FileUri
+                $Global:OSDCloud.ImageFileUrl = $Global:OSDCloud.GetFeatureUpdate.Url
             }
             else {
                 Write-Warning "[$(Get-Date -format s)] OSDCloud Failed"
