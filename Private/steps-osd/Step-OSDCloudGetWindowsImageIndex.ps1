@@ -48,7 +48,7 @@ function Step-OSDCloudGetWindowsImageIndex {
     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)]"
     #=================================================
     # Do we have a WindowsImage to test?
-    if ($null -eq $ImagePath) {
+    if ([string]::IsNullOrWhiteSpace($ImagePath)) {
         throw "[$(Get-Date -format s)] WindowsImage does not have an ImagePath."
     }
     #=================================================
