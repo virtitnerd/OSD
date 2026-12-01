@@ -1,7 +1,7 @@
 function Step-OSDCloudPartitionDeploymentDisk {
     [CmdletBinding()]
     param (
-        [Int32]
+        [System.Nullable[Int32]]
         $DiskNumber = $global:RecastOSDCloud.DeploymentDiskObject.DiskNumber
     )
     #=================================================
@@ -14,14 +14,19 @@ function Step-OSDCloudPartitionDeploymentDisk {
     #=================================================
     if ($global:OSDCoreDevice.IsVM -eq $true) {
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Recovery Partition will not be created. OK."
-        New-OSDCloudDisk -PartitionStyle GPT -NoRecoveryPartition -Force -ErrorAction Stop
+        if ($null -ne $DiskNumber) {
+            New-OSDCloudDisk -PartitionStyle GPT -DiskNumber $DiskNumber -NoRecoveryPartition -Force -ErrorAction Stop
+        }
+        else {
+            New-OSDCloudDisk -PartitionStyle GPT -NoRecoveryPartition -Force -ErrorAction Stop
+        }
         Write-Host "=========================================================================" -ForegroundColor DarkCyan
         Write-Host "| SYSTEM | MSR |                    WINDOWS                             |" -ForegroundColor DarkCyan
         Write-Host "=========================================================================" -ForegroundColor DarkCyan
     }
     else {
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] 2GB Recovery Partition will be created. OK."
-        if ($DiskNumber) {
+        if ($null -ne $DiskNumber) {
             New-OSDCloudDisk -PartitionStyle GPT -DiskNumber $DiskNumber -SizeRecovery 2000MB -Force -ErrorAction Stop
         }
         else {
