@@ -755,7 +755,7 @@ function Start-OSDCloud {
     #=================================================
     Write-Host -ForegroundColor DarkGray "========================================================================="
     Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Start-OSDCloud Configuration"
-    $Global:StartOSDCloudCLI | Out-Host
+    $Global:StartOSDCloud | Out-Host
     Write-Host -ForegroundColor DarkGray "========================================================================="
     #================================================
     #   Test TPM

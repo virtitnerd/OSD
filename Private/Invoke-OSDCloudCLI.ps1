@@ -2549,7 +2549,7 @@ exit
         $AzOSDCloudPostScript = Get-ChildItem -Path 'C:\OSDCloud\Scripts\' Invoke-WinPEShutdown*.ps1 -Recurse -ErrorAction Ignore
         foreach ($Item in $AzOSDCloudPostScript) {
             Write-DarkGrayHost "$($Item.FullName)"
-            & "Execute $($Item.FullName)"
+            & $Item.FullName
         }
     }
     #endregion
@@ -2564,10 +2564,10 @@ exit
     }
     Write-DarkGrayHost "Completed in $($Global:OSDCloud.TimeSpan.ToString("mm' minutes 'ss' seconds'"))"
 
-    if ($Global:OSDCloud.Screenshot) {
+    if ($Global:OSDCloud.ScreenshotCapture) {
         Start-Sleep -Seconds 5
         Stop-ScreenPNGProcess
-        Write-DarkGrayHost "Screenshots: $($Global:OSDCloud.Screenshot)"
+        Write-DarkGrayHost "Screenshots: $($Global:OSDCloud.ScreenshotPath)"
     }
 
     if ($Global:OSDCloud.Restart) {
@@ -2588,7 +2588,7 @@ exit
         }
     }
 
-    if ($OSDCloud.Test -eq $true) {
+    if ($Global:OSDCloud.IsTest -eq $true) {
         Stop-Transcript
     }
     #endregion
