@@ -38,7 +38,7 @@ function Step-OSDCloudRestartLogs {
         New-Item @Params | Out-Null
     }
 
-    $null = robocopy "X:\Windows\Temp\osdcloud-logs" "$LogsPath" transcript.log /e /move /ndl /nfl /r:0 /w:0
+    $null = robocopy "X:\Windows\Temp\osdcloud-logs" "$LogsPath" transcript-*.log /e /move /ndl /nfl /r:0 /w:0
     $TranscriptFullName = Join-Path $LogsPath "transcript-$((Get-Date).ToString('yyyy-MM-dd-HHmmss')).log"
 
     $null = Start-Transcript -Path $TranscriptFullName -ErrorAction SilentlyContinue

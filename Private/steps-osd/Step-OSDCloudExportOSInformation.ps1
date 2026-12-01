@@ -41,7 +41,7 @@ function Step-OSDCloudExportOSInformation {
                 Write-DarkGrayHost "Export Windows Capability to $logDirectory\Get-WindowsCapability.txt"
                 if ($CurrentOSBuild -eq "26100") {
                     $ArgumentList = "/Image=C:\ /Get-Capabilities"
-                    $null = Start-Process -FilePath 'dism.exe' -ArgumentList $ArgumentList -Wait -NoNewWindow -RedirectStandardOutput (Join-Path $logDirectory 'Get-WindowsCapability.txt') -RedirectStandardError $null
+                    $null = Start-Process -FilePath 'dism.exe' -ArgumentList $ArgumentList -Wait -NoNewWindow -RedirectStandardOutput (Join-Path $logDirectory 'Get-WindowsCapability.txt') -RedirectStandardError (Join-Path $logDirectory 'Get-WindowsCapability.err.txt')
                 }
                 else {
                     $Report = Get-WindowsCapability -Path C:\ -ErrorAction Stop | Select-Object * | Sort-Object Name
@@ -77,7 +77,7 @@ function Step-OSDCloudExportOSInformation {
                 Write-DarkGrayHost "Export Windows Packages to $logDirectory\Get-WindowsPackage.txt"
                 if ($CurrentOSBuild -eq "26100") {
                     $ArgumentList = "/Image=C:\ /Get-Packages"
-                    $null = Start-Process -FilePath 'dism.exe' -ArgumentList $ArgumentList -Wait -NoNewWindow -RedirectStandardOutput (Join-Path $logDirectory 'Get-WindowsPackage.txt') -RedirectStandardError $null
+                    $null = Start-Process -FilePath 'dism.exe' -ArgumentList $ArgumentList -Wait -NoNewWindow -RedirectStandardOutput (Join-Path $logDirectory 'Get-WindowsPackage.txt') -RedirectStandardError (Join-Path $logDirectory 'Get-WindowsPackage.err.txt')
                 }
                 else {
                     $Report = Get-WindowsPackage -Path C:\ -ErrorAction Stop | Select-Object * | Sort-Object PackageName

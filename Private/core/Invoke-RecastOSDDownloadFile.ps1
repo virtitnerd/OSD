@@ -136,7 +136,7 @@ function Invoke-RecastOSDDownloadFile {
         }
 
         if ($UseWebClient -eq $true) {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls1
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $webClientInstance = New-Object System.Net.WebClient
             try {
                 $webClientInstance.DownloadFile($SourceUrl, $DestinationFullName)
@@ -150,9 +150,17 @@ function Invoke-RecastOSDDownloadFile {
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Destination: $DestinationFullName"
 
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Requesing HTTP HEAD to get Content-Length and Accept-Ranges header"
-            $remote = Invoke-WebRequest -UseBasicParsing -Method Head -Uri $SourceUrl
-            $remoteLength = [Int64]($remote.Headers.'Content-Length' | Select-Object -First 1)
-            $remoteAcceptsRanges = ($remote.Headers.'Accept-Ranges' | Select-Object -First 1) -eq 'bytes'
+            # Some servers and signed URLs reject HEAD. Carry on without the size so curl can still download.
+            $remoteLength = [Int64]0
+            $remoteAcceptsRanges = $false
+            try {
+                $remote = Invoke-WebRequest -UseBasicParsing -Method Head -Uri $SourceUrl -ErrorAction Stop
+                $remoteLength = [Int64]($remote.Headers.'Content-Length' | Select-Object -First 1)
+                $remoteAcceptsRanges = ($remote.Headers.'Accept-Ranges' | Select-Object -First 1) -eq 'bytes'
+            }
+            catch {
+                Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] HTTP HEAD failed: $($_.Exception.Message)"
+            }
 
             $curlCommandExpression = "& curl.exe --insecure --location --output `"$DestinationFullName`" --url `"$SourceUrl`""
 
