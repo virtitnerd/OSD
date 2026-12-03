@@ -62,9 +62,21 @@ function Test-WebConnection
                     }
                 }
 
+                # When a proxy serves this URI, the destination cannot be reached directly (WinPE proxy-only networks),
+                # so the live TCP check goes to the proxy instead
+                $TcpHost = $RequestUri.DnsSafeHost
+                $WebProxy = [System.Net.WebRequest]::DefaultWebProxy
+                if ($WebProxy -and -not $WebProxy.IsBypassed($RequestUri)) {
+                    $ProxyUri = $WebProxy.GetProxy($RequestUri)
+                    if ($ProxyUri -and $ProxyUri.Authority -ne $RequestUri.Authority) {
+                        $TcpHost = $ProxyUri.DnsSafeHost
+                        $RequestPort = $ProxyUri.Port
+                    }
+                }
+
                 $TcpClient = New-Object System.Net.Sockets.TcpClient
                 try {
-                    $ConnectTask = $TcpClient.ConnectAsync($RequestUri.DnsSafeHost, $RequestPort)
+                    $ConnectTask = $TcpClient.ConnectAsync($TcpHost, $RequestPort)
                     if (-not $ConnectTask.Wait(15000) -or -not $TcpClient.Connected) {
                         throw "TCP connection failed."
                     }
