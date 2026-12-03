@@ -114,11 +114,22 @@ Author: David Segura - Recast Software
         #=================================================
         #	Test for WebClient Proxy
         #=================================================
+        # The system proxy object has no Address member, so ask it whether it serves this URL
+        $ProxyServesSource = $false
+        try {
+            $SourceUri = [System.Uri]$SourceUrl
+            $SystemProxy = [System.Net.WebRequest]::DefaultWebProxy
+            if ($SystemProxy -and -not $SystemProxy.IsBypassed($SourceUri)) {
+                $ProxyUri = $SystemProxy.GetProxy($SourceUri)
+                $ProxyServesSource = [bool]($ProxyUri -and $ProxyUri.Authority -ne $SourceUri.Authority)
+            }
+        }
+        catch { }
         $UseWebClient = $false
         if ($WebClient -eq $true) {
             $UseWebClient = $true
         }
-        elseif (([System.Net.WebRequest]::DefaultWebProxy).Address) {
+        elseif ($ProxyServesSource) {
             $UseWebClient = $true
         }
         elseif (-not (Get-Command -Name 'curl.exe' -ErrorAction SilentlyContinue)) {
