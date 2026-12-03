@@ -52,7 +52,7 @@ function Get-DellWinPEDriverPack {
     }
 
     Write-Verbose "Trying last known good Dell WinPE Driver Pack"
-    $LastKnownGood = $Global:OSDModuleResource.WinPEDriverPack.Dell.LastKnownGood11
+    $LastKnownGood = $Global:OSDModuleResource.WinPEDriverPack.Dell.LastKnownGoodWin11
     try {
         $null = Invoke-WebRequest -Uri $LastKnownGood -Method Head -UseBasicParsing -ErrorAction Stop
         Write-Verbose "DriverPack LastKnownGood Online: $LastKnownGood"
