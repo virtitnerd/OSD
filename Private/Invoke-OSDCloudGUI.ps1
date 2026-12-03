@@ -1,4 +1,4 @@
-﻿function Invoke-OSDCloudGUI {
+function Invoke-OSDCloudGUI {
     <#
     .SYNOPSIS
     This is the master OSDCloud Task Sequence
@@ -1063,8 +1063,11 @@
                     #=================================================
                     $OSDCloudUSB = Get-USBVolume | Where-Object { $_.FileSystem -eq 'NTFS' } | Where-Object { $_.FileSystemLabel -match 'OSDCloud|BHIMAGE|USB-Data' } | Where-Object { $_.SizeGB -ge 8 } | Where-Object { $_.SizeRemainingGB -ge 5} | Select-Object -First 1
 
-                    if ($OSDCloudUSB -and $Global:OSDCloud.OSVersion -and $Global:OSDCloud.OSReleaseID) {
-                        $OSDownloadChildPath = "$($OSDCloudUSB.DriveLetter):\OSDCloud\OS\$($Global:OSDCloud.OSVersion) $($Global:OSDCloud.OSReleaseID)"
+                    # Nothing sets OSReleaseID, so name the cache folder from the selected catalog entry (an explicit OSReleaseID still wins)
+                    $OSCacheVersion = if ($Global:OSDCloud.GetFeatureUpdate.Version) { $Global:OSDCloud.GetFeatureUpdate.Version } else { $Global:OSDCloud.OSVersion }
+                    $OSCacheRelease = if ($Global:OSDCloud.OSReleaseID) { $Global:OSDCloud.OSReleaseID } else { $Global:OSDCloud.GetFeatureUpdate.ReleaseID }
+                    if ($OSDCloudUSB -and $OSCacheVersion -and $OSCacheRelease) {
+                        $OSDownloadChildPath = "$($OSDCloudUSB.DriveLetter):\OSDCloud\OS\$OSCacheVersion $OSCacheRelease"
                         Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] Downloading OSDCloud Offline OS $OSDownloadChildPath"
 
                         $OSDCloudUsbOS = Save-WebFile -SourceUrl $Global:OSDCloud.ImageFileUrl -DestinationDirectory "$OSDownloadChildPath" -DestinationName $Global:OSDCloud.ImageFileName
