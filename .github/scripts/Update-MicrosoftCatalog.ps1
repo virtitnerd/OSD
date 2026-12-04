@@ -5,7 +5,6 @@ param(
     [string] $JsonPath
 )
 
-$userAgent  = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 $msiPattern = 'https://download\.microsoft\.com/download/[^"''<>\s]+\.msi'
 
 function Select-BestMsi {
@@ -39,7 +38,8 @@ function ConvertTo-ReleaseDate {
 function Invoke-DownloadPage {
     param([string] $Uri)
 
-    return Invoke-WebRequest -Uri $Uri -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5
+    # No custom User-Agent: Microsoft takes about 20 s per page when one is sent, about 0.4 s without
+    return Invoke-WebRequest -Uri $Uri -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 60
 }
 
 # ---------------------------------------------------------------------------
