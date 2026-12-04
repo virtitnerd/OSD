@@ -25,6 +25,7 @@ jobs:
       - name: Check operating system parity
         shell: pwsh
         run: |
-          & '.\RecastOSDCloud\.github\scripts\Sync-OSDOperatingSystemParity.ps1' `
+          & '.\OSD\.github\scripts\Sync-OSDOperatingSystemParity.ps1' `
+              -SourceRepositoryPath '.\RecastOSDCloud' `
               -DestinationRepositoryPath '.\OSD' `
               -Check
