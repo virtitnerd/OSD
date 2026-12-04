@@ -65,12 +65,19 @@ jobs:
               if ($j.Manufacturer -ne 'Panasonic' -or -not $j.Models) { throw 'unexpected content' }
           }
 
+      - name: Update Surface catalog
+        shell: pwsh
+        run: |
+          # Failure here keeps the previous surface.json and does not block the vendor catalogs
+          try { & '.\.github\scripts\Update-MicrosoftCatalog.ps1' -JsonPath 'core\driverpacks\surface.json' }
+          catch { Write-Warning "Skipped surface.json: $($_.Exception.Message)" }
+
       - name: Commit changes
         shell: pwsh
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          foreach ($Name in 'dell.xml', 'hp.xml', 'lenovo.xml', 'panasonic.json') {
+          foreach ($Name in 'dell.xml', 'hp.xml', 'lenovo.xml', 'panasonic.json', 'surface.json') {
               git add -- "core/driverpacks/$Name"
               git diff --cached --quiet
               if ($LASTEXITCODE -ne 0) {
