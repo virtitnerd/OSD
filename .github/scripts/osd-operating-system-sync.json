@@ -21,12 +21,5 @@
       "Destination": "Private/core-operatingsystem/Update-OSDCloudCoreCatalogOS.ps1"
     }
   ],
-  "Directories": [
-    {
-      "Source": "OSDCloud/core/operatingsystems",
-      "Destination": "core/operatingsystems",
-      "Pattern": "*.xml",
-      "RemoveExtra": true
-    }
-  ]
+  "Directories": []
 }
