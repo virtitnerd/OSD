@@ -1,0 +1,80 @@
+name: Update Driver Pack Catalogs
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download and validate catalogs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Dir = Join-Path $PWD 'core\driverpacks'
+          $Tmp = Join-Path $env:RUNNER_TEMP 'catalogs'
+          New-Item -Path $Tmp -ItemType Directory -Force | Out-Null
+
+          function Save-Catalog {
+              param([string]$Name, [string]$Url, [scriptblock]$Validate, [switch]$Cab)
+              try {
+                  $Download = Join-Path $Tmp ([IO.Path]::GetFileName(([uri]$Url).AbsolutePath))
+                  Invoke-WebRequest -Uri $Url -OutFile $Download -UseBasicParsing
+                  $File = $Download
+                  if ($Cab) {
+                      $Out = Join-Path $Tmp ([IO.Path]::GetFileNameWithoutExtension($Download))
+                      New-Item -Path $Out -ItemType Directory -Force | Out-Null
+                      & expand.exe $Download -F:* $Out | Out-Null
+                      if ($LASTEXITCODE -ne 0) { throw "expand.exe exit $LASTEXITCODE" }
+                      $File = (Get-ChildItem -Path $Out -File | Select-Object -First 1).FullName
+                      if (-not $File) { throw "nothing extracted from $($Download)" }
+                  }
+                  & $Validate $File
+                  Copy-Item -LiteralPath $File -Destination (Join-Path $Dir $Name) -Force
+                  Write-Host "Updated $Name"
+              }
+              catch {
+                  # A failed vendor keeps its previous catalog and does not stop the others
+                  Write-Warning "Skipped ${Name}: $($_.Exception.Message)"
+              }
+          }
+
+          Save-Catalog -Name 'dell.xml' -Cab -Url 'https://downloads.dell.com/catalog/DriverPackCatalog.cab' -Validate {
+              param($f); $x = [xml](Get-Content -LiteralPath $f -Raw)
+              if (-not $x.DriverPackManifest.DriverPackage) { throw 'no DriverPackage records' }
+          }
+          Save-Catalog -Name 'hp.xml' -Cab -Url 'https://hpia.hpcloud.hp.com/downloads/driverpackcatalog/HPClientDriverPackCatalog.cab' -Validate {
+              param($f); $x = [xml](Get-Content -LiteralPath $f -Raw)
+              if (-not $x.NewDataSet) { throw 'unexpected root element' }
+          }
+          Save-Catalog -Name 'lenovo.xml' -Url 'https://download.lenovo.com/cdrt/td/catalogv2.xml' -Validate {
+              param($f); $x = [xml](Get-Content -LiteralPath $f -Raw)
+              if (-not $x.ModelList.Model) { throw 'no Model records' }
+          }
+          Save-Catalog -Name 'panasonic.json' -Url 'https://pna-b2b-storage-mkt.s3.amazonaws.com/computer/software/apps/Panasonic.json' -Validate {
+              param($f); $j = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json
+              if ($j.Manufacturer -ne 'Panasonic' -or -not $j.Models) { throw 'unexpected content' }
+          }
+
+      - name: Commit changes
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          foreach ($Name in 'dell.xml', 'hp.xml', 'lenovo.xml', 'panasonic.json') {
+              git add -- "core/driverpacks/$Name"
+              git diff --cached --quiet
+              if ($LASTEXITCODE -ne 0) {
+                  git commit -m "chore(catalog): update $Name driver pack catalog ($(Get-Date -Format 'yyyy-MM-dd'))"
+              }
+          }
+          git push
