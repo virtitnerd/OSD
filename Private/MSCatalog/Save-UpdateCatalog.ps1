@@ -45,7 +45,10 @@ function Save-UpdateCatalog {
         )]
         [String] $Guid,
 
-        [String] $DestinationDirectory = $env:TEMP
+        [String] $DestinationDirectory = $env:TEMP,
+
+        # Download every file for the update without asking, for example a cumulative update and its checkpoint prerequisite
+        [System.Management.Automation.SwitchParameter] $All
     )
 
     if ($Update) {
@@ -73,7 +76,12 @@ function Save-UpdateCatalog {
                 Write-Host "$Id  $FileName`r"
             }
         }
-        $SelectedId = Read-Host "Multiple files exist for this update. Enter the Id of the file to download or 'A' to download all files."
+        if ($All) {
+            $SelectedId = 'A'
+        }
+        else {
+            $SelectedId = Read-Host "Multiple files exist for this update. Enter the Id of the file to download or 'A' to download all files."
+        }
         $ToDownload = @()
         if ($SelectedId -like "A") {
             foreach ($Link in $Links.Matches) {

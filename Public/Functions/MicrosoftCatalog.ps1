@@ -1067,7 +1067,7 @@ function Save-MsUpCatUpdate {
     #>
     [CmdLetBinding()]
     param (
-        [ValidateSet('Windows 10','Windows Server','Windows Server 2016','Windows Server 2019')]
+        [ValidateSet('Windows 11','Windows 10','Windows Server','Windows Server 2016','Windows Server 2019')]
         [Alias('OperatingSystem')]
         [string]$OS = 'Windows 11',
 
@@ -1075,7 +1075,7 @@ function Save-MsUpCatUpdate {
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
-        [ValidateSet('22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
+        [ValidateSet('26H2','25H2','24H2','23H2','22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
         [string]$Build = '22H2',
 
         [ValidateSet('LCU','SSU','DotNetCU')]
@@ -1095,14 +1095,11 @@ function Save-MsUpCatUpdate {
     #   This excellent work is a good way to gather information from MS
     #   Catalog
     #=================================================
-    if (!(Get-Module -ListAvailable -Name MSCatalog)) {
-        Install-Module MSCatalog -Force -SkipPublisherCheck
-    }
     #=================================================
-    #	Make sure the Module was installed first
+    #	Make sure the catalog can be reached
     #=================================================
     if (Test-MicrosoftUpdateCatalog) {
-        if (Get-Module -ListAvailable -Name MSCatalog -ErrorAction Ignore) {
+        if (Get-Command -Name Get-MsUpCat -ErrorAction Ignore) {
             #=================================================
             #	Details
             #=================================================
@@ -1121,7 +1118,7 @@ function Save-MsUpCatUpdate {
             if ($Category -eq 'DotNetCU') {
                 $SearchString = "Framework $OS"
             }
-            if ($OS -eq 'Windows 10') {
+            if ($OS -eq 'Windows 10' -or $OS -eq 'Windows 11') {
                 Write-Verbose -Verbose "Build: $Build"
                 $SearchString = "$SearchString $Build $Arch"
             }
@@ -1135,7 +1132,7 @@ function Save-MsUpCatUpdate {
             #=================================================
             #	Go
             #=================================================
-            $CatalogUpdate = Get-MSCatalogUpdate -Search $SearchString -SortBy "Title" -AllPages -Descending |`
+            $CatalogUpdate = Get-MsUpCat -Search $SearchString -SortBy Date -AllPages -Descending |`
             Sort-Object LastUpdated -Descending |`
             Select-Object LastUpdated,Classification,Title,Size,Products,Guid
             #=================================================
@@ -1155,6 +1152,11 @@ function Save-MsUpCatUpdate {
                 if ($Category -eq 'SSU') {
                     #$CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match "Servicing Stack Update for Windows 10 Version $Build"}
                 }
+            }
+            if ($OS -eq 'Windows 11') {
+                $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match 'Windows 11'}
+                $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match "version $Build"}
+                $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Products -notmatch 'Windows Server'}
             }
             if ($OS -eq 'Windows Server') {
                 $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Products -eq 'Windows Server, version 1903 and later'}
@@ -1195,12 +1197,12 @@ function Save-MsUpCatUpdate {
             #	Download
             #=================================================
             foreach ($Update in $CatalogUpdate) {
-                Save-UpdateCatalog -Guid $Update.Guid -DestinationDirectory $DestinationDirectory
+                Save-UpdateCatalog -Guid $Update.Guid -DestinationDirectory $DestinationDirectory -All:$Latest.IsPresent
             }
             #=================================================
         }
         else {
-            Write-Host -ForegroundColor DarkGray "Save-MsUpCatUpdate: Could not install required PowerShell Module MSCatalog"
+            Write-Host -ForegroundColor DarkGray "Save-MsUpCatUpdate: Get-MsUpCat is not available"
         }
     }
     else {
