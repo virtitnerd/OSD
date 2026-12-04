@@ -230,6 +230,11 @@ Author: David Segura - Recast Software
                 }
             }
 
+            # In a background job curl's stderr progress becomes error records, and a caller's -ErrorAction Stop cut the download short
+            # The length checks below still catch a real failure
+            $CallerErrorActionPreference = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+
             if (-not $MultiConnectionDone) {
                 # Call curl directly so a dollar sign or backtick in the URL or file name is not expanded
                 if ($host.name -match 'PowerShell ISE Host') {
@@ -269,6 +274,8 @@ Author: David Segura - Recast Software
                     & curl.exe --insecure --fail --location --continue-at - --output $DestinationFullName --url $SourceUrl
                 }
             }
+
+            $ErrorActionPreference = $CallerErrorActionPreference
 
             if ($localExists -and ((Get-Item $DestinationFullName).Length -lt $remoteLength)) {
                 Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Download is incomplete after $RetryCount retries."
