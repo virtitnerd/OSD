@@ -508,7 +508,7 @@ function Get-MsUpCatUpdate {
     Processor architecture filter. Valid values are x64 or x86. Default is x64.
 
     .PARAMETER Build
-    Windows build or release ID. Valid values include 22H2, 21H2, 21H1, 20H2, and others. Default is 22H2.
+    Windows build or release ID such as 25H2, 24H2, 22H2, and others. Default is 22H2.
 
     .EXAMPLE
     Get-MsUpCatUpdate -OS 'Windows 11' -Arch x64 -Build 22H2
@@ -531,7 +531,7 @@ function Get-MsUpCatUpdate {
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
-        [ValidateSet('22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
+        [ValidateSet('26H2','25H2','24H2','23H2','22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
         [string]$Build = '22H2',
 
         [ValidateSet('LCU','SSU','DotNetCU')]
@@ -548,14 +548,8 @@ function Get-MsUpCatUpdate {
     #   This excellent work is a good way to gather information from MS
     #   Catalog
     #=================================================
-    if (!(Get-Module -ListAvailable -Name MSCatalog)) {
-        Install-Module MSCatalog -Force -SkipPublisherCheck
-    }
-    #=================================================
-    #	Make sure the Module was installed first
-    #=================================================
     if (Test-MicrosoftUpdateCatalog) {
-        if (Get-Module -ListAvailable -Name MSCatalog -ErrorAction Ignore) {
+        if (Get-Command -Name Get-MsUpCat -ErrorAction Ignore) {
             #=================================================
             #	Details
             #=================================================
@@ -565,7 +559,9 @@ function Get-MsUpCatUpdate {
             #=================================================
             #	Build
             #=================================================
-            if ($OS -eq 'Windows 10') {
+            # Windows 11 used to ignore -Build, so filter by it only when it is passed
+            $Windows11Build = ($OS -eq 'Windows 11') -and $PSBoundParameters.ContainsKey('Build')
+            if ($OS -eq 'Windows 10' -or $Windows11Build) {
                 Write-Verbose -Verbose "Build: $Build"
                 $SearchString = "$OS $Build $Arch"
             }
@@ -592,7 +588,7 @@ function Get-MsUpCatUpdate {
             #=================================================
             #	Go
             #=================================================
-            $CatalogUpdate = Get-MSCatalogUpdate -Search $SearchString -SortBy "Title" -AllPages -Descending |`
+            $CatalogUpdate = Get-MsUpCat -Search $SearchString -SortBy Date -AllPages -Descending |`
             Sort-Object LastUpdated -Descending |`
             Select-Object LastUpdated,Classification,Title,Size,Products,Guid
             #=================================================
@@ -604,6 +600,13 @@ function Get-MsUpCatUpdate {
             #=================================================
             if ($OS -eq 'Windows 10') {
                 $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match 'Windows 10'}
+                $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Products -notmatch 'Windows Server'}
+            }
+            if ($OS -eq 'Windows 11') {
+                $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match 'Windows 11'}
+                if ($Windows11Build) {
+                    $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match "version $Build"}
+                }
                 $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Products -notmatch 'Windows Server'}
             }
             if ($OS -eq 'Windows Server') {
@@ -650,11 +653,11 @@ function Get-MsUpCatUpdate {
             #=================================================
         }
         else {
-            Write-Host -ForegroundColor DarkGray "Save-MsUpCatUpdate: Could not install required PowerShell Module MSCatalog"
+            Write-Host -ForegroundColor DarkGray "Get-MsUpCatUpdate: Get-MsUpCat is not available"
         }
     }
     else {
-        Write-Host -ForegroundColor DarkGray "Save-MsUpCatUpdate: Could not reach https://www.catalog.update.microsoft.com/"
+        Write-Host -ForegroundColor DarkGray "Get-MsUpCatUpdate: Could not reach https://www.catalog.update.microsoft.com/"
     }
     #=================================================
 }
