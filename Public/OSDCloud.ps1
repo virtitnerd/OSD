@@ -141,6 +141,7 @@ function Invoke-OSDCloud {
         SkipAutopilotOOBE = [bool]$false
         SkipClearDisk = [bool]$false
         SkipODT = [bool]$false
+        OfflineUpdates = [bool]$false
         SkipOOBEDeploy = [bool]$false
         SkipNewOSDisk = [bool]$false
         SkipRecoveryPartition = [bool]$false
@@ -1056,6 +1057,14 @@ function Invoke-OSDCloud {
             Write-DarkGrayHost "$($Global:OSDCloud.ImageFileUrl)"
 
             $null = New-Item -Path 'C:\OSDCloud\OS' -ItemType Directory -Force -ErrorAction Ignore
+            if ($Global:OSDCloud.OfflineUpdates -eq $true -and $Global:OSDCloud.IsWinPE -eq $true) {
+                Write-DarkGrayHost "[i] Offline updates: downloading the latest cumulative updates in the background"
+                $OfflineUpdateJob = Start-Job -ArgumentList (Join-Path $MyInvocation.MyCommand.Module.ModuleBase 'OSD.psd1'), $Global:OSDCloud.ImageFileName -ScriptBlock {
+                    param($ModulePath, $ImageFileName)
+                    Import-Module -Name $ModulePath -Force
+                    & (Get-Module -Name OSD) { param($Name) Save-OSDCloudOfflineUpdate -ImageFileName $Name } $ImageFileName
+                }
+            }
             if (Test-WebConnection -Uri $Global:OSDCloud.ImageFileUrl) {
                 if ($Global:OSDCloud.ImageFileName) {
                     #=================================================
@@ -1343,6 +1352,18 @@ function Invoke-OSDCloud {
                 Write-Warning 'Press Ctrl+C to cancel OSDCloud'
                 Start-Sleep -Seconds 86400
                 exit
+            }
+        }
+        #endregion
+        #=================================================
+        #region Offline updates
+        if ($Global:OSDCloud.OfflineUpdates -eq $true -and $Global:OSDCloud.IsWinPE -eq $true) {
+            Write-SectionHeader 'Add offline updates'
+            try {
+                Add-OSDCloudOfflineUpdate -ImageFileName $Global:OSDCloud.ImageFileName -Job $OfflineUpdateJob
+            }
+            catch {
+                Write-Warning "[$(Get-Date -format s)] Offline updates failed, Windows Update will catch up later. $_"
             }
         }
         #endregion
