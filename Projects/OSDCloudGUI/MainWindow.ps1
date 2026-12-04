@@ -409,6 +409,7 @@ $formMainWindowControlupdateFirmware.IsChecked = $Global:OSDCloudGUI.updateFirmw
 $formMainWindowControlupdateNetworkDrivers.IsChecked = $Global:OSDCloudGUI.updateNetworkDrivers
 $formMainWindowControlupdateSCSIDrivers.IsChecked = $Global:OSDCloudGUI.updateSCSIDrivers
 $formMainWindowControlSyncMSUpCatDriverUSB.IsChecked = $Global:OSDCloudGUI.SyncMSUpCatDriverUSB
+$formMainWindowControlOfflineUpdates.IsChecked = $Global:OSDCloudGUI.OfflineUpdates
 #================================================
 #   Menu Options - SetupComplete Options
 #================================================
@@ -820,6 +821,7 @@ $formMainWindowControlStartButton.add_Click({
         WindowsDefenderUpdate       = [System.Boolean]$formMainWindowControlWindowsDefenderUpdate.IsChecked
         WindowsUpdate               = [System.Boolean]$formMainWindowControlWindowsUpdates.IsChecked
         WindowsUpdateDrivers        = [System.Boolean]$formMainWindowControlWindowsUpdateDrivers.IsChecked
+        OfflineUpdates              = [System.Boolean]$formMainWindowControlOfflineUpdates.IsChecked
         OEMActivation               = [System.Boolean]$formMainWindowControlOEMActivation.IsChecked
         ShutdownSetupComplete       = [System.Boolean]$formMainWindowControlShutdownSetupComplete.IsChecked
     }

@@ -197,6 +197,7 @@
         "WindowsUpdateDrivers": false,
         "WindowsDefenderUpdate": false,
         "SyncMSUpCatDriverUSB": true,
+        "OfflineUpdates": false,
         "HPIAALL": false,
         "HPIADrivers": false,
         "HPIAFirmware": false,

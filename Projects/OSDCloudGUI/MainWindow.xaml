@@ -133,6 +133,9 @@
                           IsCheckable="True" />
             </MenuItem>
             <MenuItem Header="Microsoft Update Catalog">
+                <MenuItem Name="OfflineUpdates"
+                          Header="add latest Windows and .NET Updates in WinPE"
+                          IsCheckable="True" />
                 <MenuItem Name="updateDiskDrivers"
                           Header="update Disk Drivers"
                           IsCheckable="True" />
