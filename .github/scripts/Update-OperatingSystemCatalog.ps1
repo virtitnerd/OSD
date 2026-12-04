@@ -236,6 +236,16 @@ try {
         Write-Host "Saved OS catalog: $destinationPath"
     }
 
+    # Keep only the newest catalog for this major build; the module ignores older ones
+    $majorBuild = $identityMatch.Groups['Major'].Value
+    foreach ($older in Get-ChildItem -LiteralPath $catalogDirectory -Filter "$majorBuild.*.xml" -File) {
+        if ($older.Name -cne $destinationName -and $older.Name -match '^\d{5}\.(?:0|[1-9]\d*)\.\d{6}-\d{4}\.xml$') {
+            Remove-Item -LiteralPath $older.FullName -Force
+            Write-Host "Removed older catalog: $($older.Name)"
+            $changed = $true
+        }
+    }
+
     "changed=$($changed.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
     "catalog_name=$destinationName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 }
