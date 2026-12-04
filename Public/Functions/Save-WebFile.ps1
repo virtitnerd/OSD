@@ -50,7 +50,12 @@ Author: David Segura - Recast Software
         $Overwrite,
 
         [System.Management.Automation.SwitchParameter]
-        $WebClient
+        $WebClient,
+
+        # Parallel curl range requests for large files on servers that accept ranges, 1 turns it off
+        [ValidateRange(1, 16)]
+        [System.Int32]
+        $Connections = 4
     )
     #=================================================
     #	Values
@@ -60,6 +65,7 @@ Author: David Segura - Recast Software
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DestinationDirectory: $DestinationDirectory"
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Overwrite: $Overwrite"
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WebClient: $WebClient"
+    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Connections: $Connections"
     #=================================================
     #	DestinationDirectory
     #=================================================
@@ -167,13 +173,72 @@ Author: David Segura - Recast Software
                 Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] HTTP HEAD failed: $($_.Exception.Message)"
             }
 
-            # Call curl directly so a dollar sign or backtick in the URL or file name is not expanded
-            if ($host.name -match 'PowerShell ISE Host') {
-                #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
-                $Quiet = & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl 2>&1
+            # Large files download faster over several connections, any failure falls back to one stream below
+            $MultiConnectionDone = $false
+            if (($Connections -gt 1) -and $remoteAcceptsRanges -and ($remoteLength -ge 100MB) -and ($host.name -notmatch 'PowerShell ISE Host')) {
+                $PartSize = [Int64][Math]::Ceiling($remoteLength / $Connections)
+                $Parts = foreach ($Index in 0..($Connections - 1)) {
+                    $First = $Index * $PartSize
+                    $Last = [Math]::Min($First + $PartSize, $remoteLength) - 1
+                    [PSCustomObject]@{
+                        Index  = $Index
+                        First  = $First
+                        Last   = $Last
+                        Length = $Last - $First + 1
+                        Path   = if ($Index -eq 0) { $DestinationFullName } else { "$DestinationFullName.part$Index" }
+                    }
+                }
+                Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloading $remoteLength bytes over $Connections connections"
+                try {
+                    $Procs = foreach ($Part in $Parts) {
+                        Remove-Item -Path $Part.Path -Force -ErrorAction Ignore
+                        $CurlArgs = '--silent --show-error --fail --insecure --location --retry 3 --range {0}-{1} --output "{2}" --url "{3}"' -f $Part.First, $Part.Last, $Part.Path, $SourceUrl
+                        Start-Process -FilePath 'curl.exe' -ArgumentList $CurlArgs -PassThru -WindowStyle Hidden
+                    }
+                    while (@($Procs | Where-Object { -not $_.HasExited }).Count -gt 0) {
+                        $Done = [Int64]0
+                        foreach ($Part in $Parts) { if (Test-Path -Path $Part.Path) { $Done += (Get-Item -Path $Part.Path -Force).Length } }
+                        Write-Progress -Activity "Downloading $DestinationName" -Status ('{0:N0} of {1:N0} MB over {2} connections' -f ($Done / 1MB), ($remoteLength / 1MB), $Connections) -PercentComplete ([Math]::Min(100, [int](100 * $Done / $remoteLength)))
+                        Start-Sleep -Milliseconds 500
+                    }
+                    Write-Progress -Activity "Downloading $DestinationName" -Completed
+                    $PartsComplete = $true
+                    foreach ($Part in $Parts) {
+                        if (-not (Test-Path -Path $Part.Path) -or ((Get-Item -Path $Part.Path -Force).Length -ne $Part.Length)) { $PartsComplete = $false }
+                    }
+                    if ($PartsComplete) {
+                        # The first part is already the destination file, append the others in order
+                        $Out = [System.IO.File]::Open($DestinationFullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Write)
+                        try {
+                            [void]$Out.Seek(0, [System.IO.SeekOrigin]::End)
+                            foreach ($Part in ($Parts | Where-Object { $_.Index -gt 0 })) {
+                                $In = [System.IO.File]::OpenRead($Part.Path)
+                                try { $In.CopyTo($Out, 4MB) } finally { $In.Dispose() }
+                                Remove-Item -Path $Part.Path -Force
+                            }
+                        }
+                        finally { $Out.Dispose() }
+                        $MultiConnectionDone = ((Get-Item -Path $DestinationFullName -Force).Length -eq $remoteLength)
+                    }
+                }
+                catch {
+                    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Multi-connection download failed: $($_.Exception.Message)"
+                }
+                if (-not $MultiConnectionDone) {
+                    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Multi-connection download did not complete, using one connection"
+                    foreach ($Part in $Parts) { Remove-Item -Path $Part.Path -Force -ErrorAction Ignore }
+                }
             }
-            else {
-                & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl
+
+            if (-not $MultiConnectionDone) {
+                # Call curl directly so a dollar sign or backtick in the URL or file name is not expanded
+                if ($host.name -match 'PowerShell ISE Host') {
+                    #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
+                    $Quiet = & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl 2>&1
+                }
+                else {
+                    & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl
+                }
             }
 
             #=================================================
