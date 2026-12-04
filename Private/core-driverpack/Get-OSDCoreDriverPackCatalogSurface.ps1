@@ -119,7 +119,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
         #=================================================
         $processStopwatch  = [System.Diagnostics.Stopwatch]::StartNew()
         $CatalogVersion    = Get-Date -Format yy.MM.dd
-        $userAgent         = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        # No custom User-Agent: Microsoft Download Center takes about 20 s per page when one is sent
         $msiPattern        = 'https://download\.microsoft\.com/download/[^"''<>\s]+\.msi'
         $datePattern       = 'Date Published[^:]*:[^\d]*(\d{1,2}/\d{1,2}/\d{4})'
         $parallelThrottle  = 4
@@ -154,12 +154,12 @@ function Get-OSDCoreDriverPackCatalogSurface {
         }
         elseif ($connectivityProbeUrl) {
             try {
-                $probe = Invoke-WebRequest -Uri $connectivityProbeUrl -Method Head -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
+                $probe = Invoke-WebRequest -Uri $connectivityProbeUrl -Method Head -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
                 $isOnline = ($probe.StatusCode -ge 200 -and $probe.StatusCode -lt 400)
             }
             catch {
                 try {
-                    $probe = Invoke-WebRequest -Uri $connectivityProbeUrl -Method Get -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
+                    $probe = Invoke-WebRequest -Uri $connectivityProbeUrl -Method Get -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
                     $isOnline = ($probe.StatusCode -ge 200 -and $probe.StatusCode -lt 400)
                 }
                 catch {
@@ -193,12 +193,12 @@ function Get-OSDCoreDriverPackCatalogSurface {
                         else {
                             $reachabilityChecks++
                             try {
-                                $probe = Invoke-WebRequest -Uri $targetUrl -Method Head -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
+                                $probe = Invoke-WebRequest -Uri $targetUrl -Method Head -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
                                 $isReachable = ($probe.StatusCode -ge 200 -and $probe.StatusCode -lt 400)
                             }
                             catch {
                                 try {
-                                    $probe = Invoke-WebRequest -Uri $targetUrl -Method Get -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
+                                    $probe = Invoke-WebRequest -Uri $targetUrl -Method Get -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 10 -ErrorAction Stop
                                     $isReachable = ($probe.StatusCode -ge 200 -and $probe.StatusCode -lt 400)
                                 }
                                 catch {
@@ -237,7 +237,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
                     }
 
                     try {
-                        $response = Invoke-WebRequest -Uri $updatePage -UseBasicParsing -UserAgent $using:userAgent -MaximumRedirection 5 -ErrorAction Stop
+                        $response = Invoke-WebRequest -Uri $updatePage -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 30 -ErrorAction Stop
                         $html = $response.Content
 
                         $allMsi = @(
@@ -249,7 +249,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
                         if ($allMsi.Count -eq 0 -and $updatePage -match '[?&]id=(\d+)') {
                             $confirmUri = "https://www.microsoft.com/en-us/download/confirmation.aspx?id=$($Matches[1])"
                             $result.UsedFallback = $true
-                            $response = Invoke-WebRequest -Uri $confirmUri -UseBasicParsing -UserAgent $using:userAgent -MaximumRedirection 5 -ErrorAction Stop
+                            $response = Invoke-WebRequest -Uri $confirmUri -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 30 -ErrorAction Stop
                             $html = $response.Content
                             $allMsi = @(
                                 [regex]::Matches($html, $using:msiPattern) |
@@ -313,7 +313,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
                     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading $updatePage"
                     $networkCalls++
                     try {
-                        $response = Invoke-WebRequest -Uri $updatePage -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -ErrorAction Stop
+                        $response = Invoke-WebRequest -Uri $updatePage -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 30 -ErrorAction Stop
                         $html     = $response.Content
 
                         $allMsi = @(
@@ -327,7 +327,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
                             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading $confirmUri"
                             $fallbackCalls++
                             $networkCalls++
-                            $response = Invoke-WebRequest -Uri $confirmUri -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -ErrorAction Stop
+                            $response = Invoke-WebRequest -Uri $confirmUri -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 30 -ErrorAction Stop
                             $html     = $response.Content
                             $allMsi   = @(
                                 [regex]::Matches($html, $msiPattern) |
