@@ -27,6 +27,9 @@
     .PARAMETER SkipAutopilot
     Skips Autopilot tasks in the deployment process.
 
+    .PARAMETER OfflineUpdates
+    In WinPE, download the latest cumulative update and .NET cumulative update while the image downloads and add them to the applied image, so Windows starts current.
+
     .PARAMETER ZTI
     Enables zero-touch mode and suppresses disk wipe prompts.
 
@@ -108,6 +111,10 @@
         #Skip prompting to wipe Disks
         [System.Management.Automation.SwitchParameter]
         $ZTI,
+
+        #Add the latest cumulative and .NET updates to the image in WinPE
+        [System.Management.Automation.SwitchParameter]
+        $OfflineUpdates,
 
         [Parameter(ParameterSetName = 'Default')]
         [ValidateSet(
@@ -227,6 +234,7 @@
         SkipAutopilot = $SkipAutopilot
         TimeStart = Get-Date
         ZTI = $ZTI
+        OfflineUpdates = [bool]$OfflineUpdates
     }
     #=================================================
     #	Update Defaults

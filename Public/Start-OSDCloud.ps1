@@ -38,6 +38,9 @@
 .PARAMETER SkipODT
     Switch. Skip running the Office Deployment Tool (ODT) tasks.
 
+.PARAMETER OfflineUpdates
+    Switch. In WinPE, download the latest cumulative update and .NET cumulative update while the image downloads and add them to the applied image, so Windows starts current.
+
 .PARAMETER ZTI
     Switch. Zero-touch install mode (ZTI). When set, disk wipes proceed automatically without prompting.
 
@@ -140,6 +143,10 @@ function Start-OSDCloud {
         #Skip prompting to wipe Disks
         [System.Management.Automation.SwitchParameter]
         $ZTI,
+
+        #Add the latest cumulative and .NET updates to the image in WinPE
+        [System.Management.Automation.SwitchParameter]
+        $OfflineUpdates,
 
         [Parameter(ParameterSetName = 'Default')]
         [ValidateSet(
@@ -278,6 +285,7 @@ function Start-OSDCloud {
         SkipOOBEDeploy = $null
         TimeStart = Get-Date
         ZTI = $ZTI
+        OfflineUpdates = [bool]$OfflineUpdates
     }
     #=================================================
     #	Update Defaults
