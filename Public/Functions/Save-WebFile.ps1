@@ -234,10 +234,10 @@ Author: David Segura - Recast Software
                 # Call curl directly so a dollar sign or backtick in the URL or file name is not expanded
                 if ($host.name -match 'PowerShell ISE Host') {
                     #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
-                    $Quiet = & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl 2>&1
+                    $Quiet = & curl.exe --insecure --fail --location --output $DestinationFullName --url $SourceUrl 2>&1
                 }
                 else {
-                    & curl.exe --insecure --location --output $DestinationFullName --url $SourceUrl
+                    & curl.exe --insecure --fail --location --output $DestinationFullName --url $SourceUrl
                 }
             }
 
@@ -263,10 +263,10 @@ Author: David Segura - Recast Software
                 $RetryCount += 1
                 if ($host.name -match 'PowerShell ISE Host') {
                     #PowerShell ISE will display a NativeCommandError, so progress will not be displayed
-                    $Quiet = & curl.exe --insecure --location --continue-at - --output $DestinationFullName --url $SourceUrl 2>&1
+                    $Quiet = & curl.exe --insecure --fail --location --continue-at - --output $DestinationFullName --url $SourceUrl 2>&1
                 }
                 else {
-                    & curl.exe --insecure --location --continue-at - --output $DestinationFullName --url $SourceUrl
+                    & curl.exe --insecure --fail --location --continue-at - --output $DestinationFullName --url $SourceUrl
                 }
             }
 
