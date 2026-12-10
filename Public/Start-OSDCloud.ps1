@@ -426,7 +426,7 @@ function Start-OSDCloud {
         if ($Global:StartOSDCloud.OSName) {
         }
         elseif ($Global:StartOSDCloud.ZTI) {
-            $Global:StartOSDCloud.OSName = $Global:StartOSDCloud.OSNames | Select-Object -First 1
+            $Global:StartOSDCloud.OSName = Get-OSDCloudReleaseList -Default
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
@@ -502,7 +502,9 @@ function Start-OSDCloud {
         if ($Global:StartOSDCloud.OSBuild) {
         }
         elseif ($Global:StartOSDCloud.ZTI) {
-            $Global:StartOSDCloud.OSBuild = Get-OSDCloudReleaseList -Property ReleaseID | Select-Object -First 1
+            # The OSD.json default release when this OS version has it, otherwise its newest release
+            $VersionReleases = @(Get-OSDCloudReleaseList | Where-Object { $_ -like "$OSVersion *" } | ForEach-Object { ($_ -split ' ')[2] })
+            $Global:StartOSDCloud.OSBuild = @(Get-OSDCloudReleaseList -Default -Property ReleaseID) + $VersionReleases | Where-Object { $_ -in $VersionReleases } | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="

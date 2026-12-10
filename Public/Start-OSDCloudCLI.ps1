@@ -362,7 +362,7 @@
             #Do nothing
         }
         elseif ($Global:StartOSDCloudCLI.ZTI) {
-            $Global:StartOSDCloudCLI.OSName = $Global:StartOSDCloudCLI.OSNameValues | Select-Object -First 1
+            $Global:StartOSDCloudCLI.OSName = Get-OSDCloudReleaseList -Default
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
@@ -446,7 +446,7 @@
             #Do nothing
         }
         elseif ($Global:StartOSDCloudCLI.ZTI) {
-            $Global:StartOSDCloudCLI.OSReleaseID = $Global:StartOSDCloudCLI.OSReleaseIDValues | Select-Object -First 1
+            $Global:StartOSDCloudCLI.OSReleaseID = @(Get-OSDCloudReleaseList -Default -Property ReleaseID) + $Global:StartOSDCloudCLI.OSReleaseIDValues | Where-Object { $_ -in $Global:StartOSDCloudCLI.OSReleaseIDValues } | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="

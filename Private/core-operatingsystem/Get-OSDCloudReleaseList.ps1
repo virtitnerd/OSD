@@ -18,6 +18,10 @@ function Get-OSDCloudReleaseList {
     .PARAMETER All
     Returns every release in the catalog, not only the listed and newer ones. Used to validate input.
 
+    .PARAMETER Default
+    Returns one value: the OSD.json default (OSDCloud.Default or DefaultARM64) when the catalog has it,
+    otherwise the newest release. A new release is listed at once but only becomes the default by choice.
+
     .EXAMPLE
     Get-OSDCloudReleaseList
 
@@ -33,7 +37,9 @@ function Get-OSDCloudReleaseList {
         [ValidateSet('Name', 'ReleaseID')]
         [string]$Property = 'Name',
 
-        [switch]$All
+        [switch]$All,
+
+        [switch]$Default
     )
     $suffix = if ($Architecture -eq 'arm64') { 'arm64' } else { 'x64' }
 
@@ -67,5 +73,10 @@ function Get-OSDCloudReleaseList {
         @($catalog | Where-Object { ($_.Name -in $listed) -or ($newestListed -and $_.Build -gt $newestListed) })
     }
 
+    if ($Default) {
+        $preferred = if ($Architecture -eq 'arm64') { $Global:OSDModuleResource.OSDCloud.DefaultARM64.Name } else { $Global:OSDModuleResource.OSDCloud.Default.Name }
+        $pick = @($result | Where-Object { $_.Name -eq $preferred }) + @($result) | Select-Object -First 1
+        return $(if ($pick) { $pick.$Property })
+    }
     @($result | ForEach-Object { $_.$Property } | Select-Object -Unique)
 }

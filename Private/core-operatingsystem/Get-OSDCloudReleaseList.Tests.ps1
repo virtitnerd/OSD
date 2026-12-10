@@ -43,6 +43,18 @@ Describe 'Get-OSDCloudReleaseList' {
         Get-OSDCloudReleaseList -Architecture arm64 | Should -Be @('Windows 11 26H2 arm64')
         Should -Invoke Get-OSDCloudOperatingSystems -ParameterFilter { $OSArch -eq 'arm64' }
     }
+    It 'returns the OSD.json default when the catalog has it, else the newest' {
+        $Global:OSDModuleResource.OSDCloud | Add-Member -NotePropertyName Default -NotePropertyValue ([pscustomobject]@{ Name = 'Windows 11 25H2 x64' })
+        Get-OSDCloudReleaseList -Default | Should -Be 'Windows 11 25H2 x64'
+        Get-OSDCloudReleaseList -Default -Property ReleaseID | Should -Be '25H2'
+        $Global:OSDModuleResource.OSDCloud.Default.Name = 'Windows 11 99H9 x64'
+        Get-OSDCloudReleaseList -Default | Should -Be 'Windows 11 26H2 x64'
+    }
+    It 'keeps the default on the preferred release when a newer one arrives' {
+        $Global:OSDModuleResource.OSDCloud | Add-Member -NotePropertyName Default -NotePropertyValue ([pscustomobject]@{ Name = 'Windows 11 26H2 x64' })
+        Mock Get-OSDCloudOperatingSystems { New-Os 'Windows 11' '27H2' '28100.1000'; New-Os 'Windows 11' '26H2' '26300.9974' }
+        Get-OSDCloudReleaseList -Default | Should -Be 'Windows 11 26H2 x64'
+    }
     It 'uses the whole catalog when OSD.json has no list' {
         $Global:OSDModuleResource = $null
         Get-OSDCloudReleaseList | Should -HaveCount 4

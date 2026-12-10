@@ -60,7 +60,7 @@ function Get-FeatureUpdate {
         [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudFeatureUpdateName } | Where-Object { $_ -like "$($Word.Trim("'"))*" } | ForEach-Object { "'$_'" } })]
         [Alias('Name')]
         [System.String]
-        $OSName = ((Get-OSDCloudReleaseList | Select-Object -First 1) -replace ' x64$', ' amd64'),
+        $OSName = ((Get-OSDCloudReleaseList -Default) -replace ' x64$', ' amd64'),
 
         # Activation channel.
         # Default = Volume
@@ -96,7 +96,7 @@ function Get-FeatureUpdate {
         [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID } | Where-Object { $_ -like "$Word*" } })]
         [Alias('Build','OSBuild','ReleaseID')]
         [System.String]
-        $OSReleaseID = (Get-OSDCloudReleaseList -Property ReleaseID | Select-Object -First 1),
+        $OSReleaseID = (Get-OSDCloudReleaseList -Default -Property ReleaseID),
 
         # Operating system family for legacy version/release filtering.
         # Default = Windows 11
