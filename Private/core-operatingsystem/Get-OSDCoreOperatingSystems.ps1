@@ -75,7 +75,7 @@ function Get-OSDCoreOperatingSystems {
         }
         #=================================================
         #   OperatingSystem / OSName / OSVersion
-        $operatingSystemInfo = ConvertTo-OSDCoreOperatingSystemInfo -OSBuild $node.OSBuild
+        $operatingSystemInfo = ConvertTo-OSDCoreOperatingSystemInfo -OSBuild $node.OSBuild -FileName $node.FileName
         if (-not $operatingSystemInfo) {
             continue
         }

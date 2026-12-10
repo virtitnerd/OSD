@@ -127,16 +127,7 @@ function ConvertTo-OSDCloudDriverPack {
             $osReleaseId = $InputObject.OSVersion
         }
         elseif ($osBuild) {
-            $osReleaseId = switch ([string]$osBuild) {
-                '22000' { '21H2' }
-                '22621' { '22H2' }
-                '22631' { '23H2' }
-                '26100' { '24H2' }
-                '26200' { '25H2' }
-                '26300' { '26H2' }
-                '28000' { '26H1' }
-                default { $null }
-            }
+            $osReleaseId = (ConvertTo-OSDCoreOperatingSystemInfo -OSBuild ([string]$osBuild) -KnownOnly).OSVersion
         }
 
         $compatibilityObject = [Ordered]@{

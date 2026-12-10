@@ -1,5 +1,7 @@
 BeforeAll {
     . $PSScriptRoot\ConvertTo-OSDCloudDriverPack.ps1
+    . $PSScriptRoot\..\core-operatingsystem\ConvertTo-OSDCoreOperatingSystemInfo.ps1
+    . $PSScriptRoot\..\core-operatingsystem\Get-OSDCoreReleaseMap.ps1
 
     $script:coreDriverPack = [PSCustomObject]@{
         CatalogVersion  = '26.09.25'
