@@ -26,6 +26,11 @@ jobs:
         shell: pwsh
         run: .\.github\scripts\Update-OperatingSystemCatalog.ps1
 
+      - name: Name any new release
+        if: steps.update.outputs.changed == 'true'
+        shell: pwsh
+        run: .\.github\scripts\Update-WindowsReleases.ps1
+
       - name: Commit if changed
         if: steps.update.outputs.changed == 'true'
         env:
@@ -35,7 +40,7 @@ jobs:
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add -A -- core/operatingsystems
+          git add -A -- core/operatingsystems OSD.json
 
           if (git diff --cached --quiet) {
               Write-Host "No changes to commit."
