@@ -45,21 +45,13 @@ function Save-OSDCloudOfflineUpdate {
         return
     }
 
-    $Map = @{
-        '19045' = @('Windows 10', '22H2')
-        '22000' = @('Windows 11', '21H2')
-        '22621' = @('Windows 11', '22H2')
-        '22631' = @('Windows 11', '23H2')
-        '26100' = @('Windows 11', '24H2')
-        '26200' = @('Windows 11', '25H2')
-        '26300' = @('Windows 11', '26H2')
-    }
-    if (-not $Map.ContainsKey($Build)) {
+    $Info = ConvertTo-OSDCoreOperatingSystemInfo -OSBuild $Build -FileName $ImageFileName -KnownOnly
+    if (-not $Info) {
         Write-Warning "[$(Get-Date -format s)] Offline updates: no known release for build $Build, skipping"
         return
     }
-    $OS = $Map[$Build][0]
-    $Release = $Map[$Build][1]
+    $OS = $Info.OSName
+    $Release = $Info.OSVersion
 
     foreach ($Item in @(@('LCU', 'LCU'), @('DotNetCU', 'DotNet'))) {
         if ($Item[1] -notin $Group) { continue }
