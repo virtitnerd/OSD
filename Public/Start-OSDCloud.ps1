@@ -149,13 +149,7 @@ function Start-OSDCloud {
         $OfflineUpdates,
 
         [Parameter(ParameterSetName = 'Default')]
-        [ValidateSet(
-            'Windows 11 26H2 x64',
-            'Windows 11 25H2 x64',
-            'Windows 11 24H2 x64',
-            'Windows 11 23H2 x64',
-            'Windows 11 22H2 x64',
-            'Windows 10 22H2 x64')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All } | Where-Object { $_ -like "$($Word.Trim("'"))*" } | ForEach-Object { "'$_'" } })]
         [System.String]
         $OSName,
 
@@ -168,7 +162,7 @@ function Start-OSDCloud {
         #Operating System Build of the Windows installation
         #Alias = Build
         [Parameter(ParameterSetName = 'Legacy')]
-        [ValidateSet('26H2','25H2','24H2','23H2','22H2')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID } | Where-Object { $_ -like "$Word*" } })]
         [Alias('Build')]
         [System.String]
         $OSBuild,
@@ -224,6 +218,15 @@ function Start-OSDCloud {
         $OSImageIndex = 0
     )
     #=================================================
+    #	OSName and OSBuild are checked against the operating system catalog, so new releases need no code change
+    #=================================================
+    if ($OSName -and ($OSName -notin (Get-OSDCloudReleaseList -All))) {
+        throw "OSName '$OSName' is not in the operating system catalog. Available: $((Get-OSDCloudReleaseList -All) -join ', ')"
+    }
+    if ($OSBuild -and ($OSBuild -notin (Get-OSDCloudReleaseList -All -Property ReleaseID))) {
+        throw "OSBuild '$OSBuild' is not in the operating system catalog. Available: $((Get-OSDCloudReleaseList -All -Property ReleaseID) -join ', ')"
+    }
+    #=================================================
     #	$Global:StartOSDCloud
     #=================================================
     $Global:StartOSDCloud = $null
@@ -270,7 +273,7 @@ function Start-OSDCloud {
         OSLanguageNames = $null
         OSName = $OSName
         OSNameMenu = $null
-        OSNames = @('Windows 11 26H2 x64', 'Windows 11 25H2 x64', 'Windows 11 24H2 x64', 'Windows 11 23H2 x64', 'Windows 11 22H2 x64', 'Windows 10 22H2 x64')
+        OSNames = @(Get-OSDCloudReleaseList)
         OSVersion = $OSVersion
         OSVersionMenu = $null
         OSVersionNames = @('Windows 11','Windows 10')
@@ -423,7 +426,7 @@ function Start-OSDCloud {
         if ($Global:StartOSDCloud.OSName) {
         }
         elseif ($Global:StartOSDCloud.ZTI) {
-            $Global:StartOSDCloud.OSName = 'Windows 11 26H2 x64'
+            $Global:StartOSDCloud.OSName = $Global:StartOSDCloud.OSNames | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
@@ -462,8 +465,8 @@ function Start-OSDCloud {
         elseif ($Global:StartOSDCloud.ZTI) {
             $Global:StartOSDCloud.OSVersion = 'Windows 11'
         }
-        elseif ($Global:StartOSDCloud.OSBuild -match "26H2|25H2|24H2|23H2") {
-            # We know the OSVersion already if using one of these
+        elseif ($Global:StartOSDCloud.OSBuild -and ($Global:StartOSDCloud.OSBuild -ne '22H2')) {
+            # Only 22H2 exists for both Windows 10 and 11
             $Global:StartOSDCloud.OSVersion = 'Windows 11'
         }
         else {
@@ -499,12 +502,12 @@ function Start-OSDCloud {
         if ($Global:StartOSDCloud.OSBuild) {
         }
         elseif ($Global:StartOSDCloud.ZTI) {
-            $Global:StartOSDCloud.OSBuild = '26H2'
+            $Global:StartOSDCloud.OSBuild = Get-OSDCloudReleaseList -Property ReleaseID | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
             Write-Host -ForegroundColor Cyan "[$(Get-Date -format s)] Select a Build for $OSVersion x64"
-            $Global:StartOSDCloud.OSBuildNames = @('26H2','25H2','24H2','23H2','22H2')
+            $Global:StartOSDCloud.OSBuildNames = @(Get-OSDCloudReleaseList | Where-Object { $_ -like "$OSVersion *" } | ForEach-Object { ($_ -split ' ')[2] })
 
             $i = $null
             $Global:StartOSDCloud.OSBuildMenu = foreach ($Item in $Global:StartOSDCloud.OSBuildNames) {

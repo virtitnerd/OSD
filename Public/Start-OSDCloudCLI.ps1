@@ -117,13 +117,7 @@
         $OfflineUpdates,
 
         [Parameter(ParameterSetName = 'Default')]
-        [ValidateSet(
-            'Windows 11 26H2 x64',
-            'Windows 11 25H2 x64',
-            'Windows 11 24H2 x64',
-            'Windows 11 23H2 x64',
-            'Windows 11 22H2 x64',
-            'Windows 10 22H2 x64')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All } | Where-Object { $_ -like "$($Word.Trim("'"))*" } | ForEach-Object { "'$_'" } })]
         [System.String]
         $OSName,
 
@@ -136,7 +130,7 @@
         #Operating System Build of the Windows installation
         #Alias = Build
         [Parameter(ParameterSetName = 'Legacy')]
-        [ValidateSet('26H2','25H2','24H2','23H2','22H2')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID } | Where-Object { $_ -like "$Word*" } })]
         [Alias('Build','OSBuild')]
         [System.String]
         $OSReleaseID,
@@ -192,6 +186,15 @@
         $OSImageIndex = 0
     )
     #=================================================
+    #	OSName and OSReleaseID are checked against the operating system catalog, so new releases need no code change
+    #=================================================
+    if ($OSName -and ($OSName -notin (Get-OSDCloudReleaseList -All))) {
+        throw "OSName '$OSName' is not in the operating system catalog. Available: $((Get-OSDCloudReleaseList -All) -join ', ')"
+    }
+    if ($OSReleaseID -and ($OSReleaseID -notin (Get-OSDCloudReleaseList -All -Property ReleaseID))) {
+        throw "OSReleaseID '$OSReleaseID' is not in the operating system catalog. Available: $((Get-OSDCloudReleaseList -All -Property ReleaseID) -join ', ')"
+    }
+    #=================================================
     #	$Global:StartOSDCloudCLI
     #=================================================
     $localOSDCloudParams = (Get-Command Start-OSDCloudCLI).Parameters
@@ -222,9 +225,9 @@
         OSActivation = $OSActivation
         OSActivationValues = $localOSDCloudParams["OSActivation"].Attributes.ValidValues
         OSName = $OSName
-        OSNameValues = $localOSDCloudParams["OSName"].Attributes.ValidValues
+        OSNameValues = @(Get-OSDCloudReleaseList)
         OSReleaseID = $OSReleaseID
-        OSReleaseIDValues = $localOSDCloudParams["OSReleaseID"].Attributes.ValidValues
+        OSReleaseIDValues = @(Get-OSDCloudReleaseList -Property ReleaseID)
         OSVersion = $OSVersion
         OSVersionValues = $localOSDCloudParams["OSVersion"].Attributes.ValidValues
         Restart = $Restart
@@ -359,7 +362,7 @@
             #Do nothing
         }
         elseif ($Global:StartOSDCloudCLI.ZTI) {
-            $Global:StartOSDCloudCLI.OSName = 'Windows 11 26H2 x64'
+            $Global:StartOSDCloudCLI.OSName = $Global:StartOSDCloudCLI.OSNameValues | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
@@ -395,42 +398,8 @@
         }
         $OSVersion = $Global:StartOSDCloudCLI.OSVersion
 
-        if ($OSName -match '26H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '26H2'
-        }
-        if ($OSName -match '25H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '25H2'
-        }
-        if ($OSName -match '24H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '24H2'
-        }
-        if ($OSName -match '23H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '23H2'
-        }
-        if ($OSName -match '22H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '22H2'
-        }
-        if ($OSName -match '21H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '21H2'
-        }
-        if ($OSName -match '21H1') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '21H1'
-        }
-        if ($OSName -match '20H2') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '20H2'
-        }
-        if ($OSName -match '2004') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '2004'
-        }
-        if ($OSName -match '1909') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '1909'
-        }
-        if ($OSName -match '1903') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '1903'
-        }
-        if ($OSName -match '1809') {
-            $Global:StartOSDCloudCLI.OSReleaseID = '1809'
-        }
+        # The release is the third word of the name, such as 'Windows 11 26H2 x64'
+        $Global:StartOSDCloudCLI.OSReleaseID = ($OSName -split ' ')[2]
         $OSReleaseID = $Global:StartOSDCloudCLI.OSReleaseID
     }
     #=================================================
@@ -472,11 +441,12 @@
         #=================================================
         #	OSReleaseID
         #=================================================
+        $Global:StartOSDCloudCLI.OSReleaseIDValues = @(Get-OSDCloudReleaseList | Where-Object { $_ -like "$OSVersion *" } | ForEach-Object { ($_ -split ' ')[2] })
         if ($Global:StartOSDCloudCLI.OSReleaseID) {
             #Do nothing
         }
         elseif ($Global:StartOSDCloudCLI.ZTI) {
-            $Global:StartOSDCloudCLI.OSReleaseID = '22H2'
+            $Global:StartOSDCloudCLI.OSReleaseID = $Global:StartOSDCloudCLI.OSReleaseIDValues | Select-Object -First 1
         }
         else {
             Write-Host -ForegroundColor DarkGray "========================================================================="
