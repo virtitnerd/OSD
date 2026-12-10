@@ -118,9 +118,9 @@
         OSActivationValues          = [array]$Global:OSDModuleResource.OSDCloud.Values.Activation
         OSEditionValues             = [array]$Global:OSDModuleResource.OSDCloud.Values.Edition
         OSLanguageValues            = [array]$Global:OSDModuleResource.OSDCloud.Values.Language
-        OSNameValues                = [array]$Global:OSDModuleResource.OSDCloud.Values.Name
-        OSNameARM64Values           = [array]$Global:OSDModuleResource.OSDCloud.Values.NameARM64
-        OSReleaseIDValues           = [array]$Global:OSDModuleResource.OSDCloud.Values.ReleaseID
+        OSNameValues                = [array](Get-OSDCloudReleaseList)
+        OSNameARM64Values           = [array](Get-OSDCloudReleaseList -Architecture arm64)
+        OSReleaseIDValues           = [array](Get-OSDCloudReleaseList -Property ReleaseID)
         OSVersionValues             = [array]$Global:OSDModuleResource.OSDCloud.Values.Version
 
         ClearDiskConfirm            = [System.Boolean]$Global:OSDModuleResource.StartOSDCloudGUI.ClearDiskConfirm
@@ -146,6 +146,11 @@
         HPBIOSUpdate                = [System.Boolean]$Global:OSDModuleResource.StartOSDCloudGUI.HPBIOSUpdate
 
         TimeStart                   = [datetime](Get-Date)
+    }
+    # The OSD.json default is a preference; use the newest catalog release when the catalog does not have it
+    if ($Global:OSDCloudGUI.OSNameValues -and ($Global:OSDCloudGUI.OSName -notin $Global:OSDCloudGUI.OSNameValues)) {
+        $Global:OSDCloudGUI.OSName = [System.String]$Global:OSDCloudGUI.OSNameValues[0]
+        $Global:OSDCloudGUI.OSReleaseID = ($Global:OSDCloudGUI.OSName -split ' ')[2]
     }
     #================================================
     #   OSDCloud Automate
