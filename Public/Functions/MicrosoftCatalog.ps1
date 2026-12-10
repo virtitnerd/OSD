@@ -531,7 +531,8 @@ function Get-MsUpCatUpdate {
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
-        [ValidateSet('26H2','25H2','24H2','23H2','22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
+        [ValidatePattern('^(\d{2}[hH]\d|\d{4})$')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) @(& (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID }) + @('21H1','20H2','2004','1909','1903','1809','1803','1709','1703','1607','1511','1507') | Select-Object -Unique | Where-Object { $_ -like "$Word*" } })]
         [string]$Build = '22H2',
 
         [ValidateSet('LCU','SSU','DotNetCU')]
@@ -1078,7 +1079,8 @@ function Save-MsUpCatUpdate {
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
-        [ValidateSet('26H2','25H2','24H2','23H2','22H2','21H2','21H1','20H2',2004,1909,1903,1809,1803,1709,1703,1607,1511,1507)]
+        [ValidatePattern('^(\d{2}[hH]\d|\d{4})$')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) @(& (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID }) + @('21H1','20H2','2004','1909','1903','1809','1803','1709','1703','1607','1511','1507') | Select-Object -Unique | Where-Object { $_ -like "$Word*" } })]
         [string]$Build = '22H2',
 
         [ValidateSet('LCU','SSU','DotNetCU')]

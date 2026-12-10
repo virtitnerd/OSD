@@ -67,24 +67,10 @@ function Save-FeatureUpdate {
 
         # Operating system display name.
         # Default = Windows 11 26H2 amd64
-        [ValidateSet(
-            'Windows 11 26H2 amd64',
-            'Windows 11 26H2 arm64',
-            'Windows 11 26H2 x64',
-            'Windows 11 25H2 amd64',
-            'Windows 11 25H2 arm64',
-            'Windows 11 25H2 x64',
-            'Windows 11 24H2 amd64',
-            'Windows 11 24H2 arm64',
-            'Windows 11 24H2 x64',
-            'Windows 11 23H2 amd64',
-            'Windows 11 23H2 x64',
-            'Windows 10 22H2 amd64',
-            'Windows 10 22H2 x64'
-            )]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudFeatureUpdateName } | Where-Object { $_ -like "$($Word.Trim("'"))*" } | ForEach-Object { "'$_'" } })]
         [Alias('Name')]
         [System.String]
-        $OSName = 'Windows 11 26H2 amd64',
+        $OSName = ((Get-OSDCloudReleaseList | Select-Object -First 1) -replace ' x64$', ' amd64'),
 
         # Activation channel.
         # Default = Volume
@@ -117,10 +103,10 @@ function Save-FeatureUpdate {
 
         # Operating system release identifier for legacy version/release filtering.
         # Default = 26H2
-        [ValidateSet('26H2','25H2','24H2','23H2','22H2')]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All -Property ReleaseID } | Where-Object { $_ -like "$Word*" } })]
         [Alias('Build','OSBuild','ReleaseID')]
         [System.String]
-        $OSReleaseID = '26H2',
+        $OSReleaseID = (Get-OSDCloudReleaseList -Property ReleaseID | Select-Object -First 1),
 
         # Operating system family for legacy version/release filtering.
         # Default = Windows 11
@@ -129,6 +115,14 @@ function Save-FeatureUpdate {
         [System.String]
         $OSVersion = 'Windows 11'
     )
+    #=================================================
+    # OSName and OSReleaseID are checked against the operating system catalog, so new releases need no code change
+    if ($PSBoundParameters.ContainsKey('OSName') -and ($OSName -notin (Get-OSDCloudFeatureUpdateName))) {
+        throw "OSName '$OSName' is not in the operating system catalog. Available: $((Get-OSDCloudFeatureUpdateName) -join ', ')"
+    }
+    if ($PSBoundParameters.ContainsKey('OSReleaseID') -and ($OSReleaseID -notin (Get-OSDCloudReleaseList -All -Property ReleaseID))) {
+        throw "OSReleaseID '$OSReleaseID' is not in the operating system catalog. Available: $((Get-OSDCloudReleaseList -All -Property ReleaseID) -join ', ')"
+    }
     #=================================================
     # Determine selection mode from explicitly bound parameters.
     $UseLegacyCriteria = $PSBoundParameters.ContainsKey('OSVersion') -or $PSBoundParameters.ContainsKey('OSReleaseID')

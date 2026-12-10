@@ -356,12 +356,7 @@ function Update-OSDCloudUSB {
         #Optional. Selects an Operating System to download
         #If this parameter is not used, any Operating Systems can be downloaded
         #'Windows 11 22H2','Windows 11 21H2','Windows 10 22H2','Windows 10 21H2','Windows 10 21H1','Windows 10 20H2','Windows 10 2004','Windows 10 1909','Windows 10 1903','Windows 10 1809'
-        [ValidateSet(
-            'Windows 11 26H2','Windows 11 25H2','Windows 11 24H2','Windows 11 23H2','Windows 11 22H2','Windows 11 21H2',
-            'Windows 10 22H2','Windows 10 21H2','Windows 10 21H1','Windows 10 20H2','Windows 10 2004',
-            'Windows 10 1909H','Windows 10 1903',
-            'Windows 10 1809'
-        )]
+        [ArgumentCompleter({ param($Command, $Parameter, $Word) & (Get-Module -Name OSD | Select-Object -First 1) { Get-OSDCloudReleaseList -All } | ForEach-Object { $_ -replace ' x64$', '' } | Where-Object { $_ -like "$($Word.Trim("'"))*" } | ForEach-Object { "'$_'" } })]
         [System.String]$OSName
     )
     #=================================================
