@@ -1,0 +1,46 @@
+{
+  "19042": {
+    "Version": "Windows 10",
+    "ReleaseID": "20H2"
+  },
+  "19043": {
+    "Version": "Windows 10",
+    "ReleaseID": "21H1"
+  },
+  "19044": {
+    "Version": "Windows 10",
+    "ReleaseID": "21H2"
+  },
+  "19045": {
+    "Version": "Windows 10",
+    "ReleaseID": "22H2"
+  },
+  "22000": {
+    "Version": "Windows 11",
+    "ReleaseID": "21H2"
+  },
+  "22621": {
+    "Version": "Windows 11",
+    "ReleaseID": "22H2"
+  },
+  "22631": {
+    "Version": "Windows 11",
+    "ReleaseID": "23H2"
+  },
+  "26100": {
+    "Version": "Windows 11",
+    "ReleaseID": "24H2"
+  },
+  "26200": {
+    "Version": "Windows 11",
+    "ReleaseID": "25H2"
+  },
+  "26300": {
+    "Version": "Windows 11",
+    "ReleaseID": "26H2"
+  },
+  "28000": {
+    "Version": "Windows 11",
+    "ReleaseID": "26H1"
+  }
+}
