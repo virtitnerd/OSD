@@ -12,6 +12,9 @@ function Add-OSDCloudOfflineUpdate {
     .PARAMETER ImageFileName
     File name of the Windows image, used when no download job is given.
 
+    .PARAMETER ImagePath
+    Full path of a Windows image already on disk, such as a custom install.wim.
+
     .PARAMETER Job
     Background job started with Save-OSDCloudOfflineUpdate.
 
@@ -27,6 +30,8 @@ function Add-OSDCloudOfflineUpdate {
     [CmdletBinding()]
     param (
         [string]$ImageFileName,
+
+        [string]$ImagePath,
 
         $Job,
 
@@ -53,10 +58,10 @@ function Add-OSDCloudOfflineUpdate {
     # No job, or the job left a group empty or damaged: download that group in the foreground
     foreach ($Group in 'LCU', 'DotNet') {
         $Folder = Join-Path $UpdateDirectory $Group
-        if ($ImageFileName -and -not (Get-GoodUpdateFile $Folder)) {
+        if (($ImageFileName -or $ImagePath) -and -not (Get-GoodUpdateFile $Folder)) {
             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Offline updates: no complete $Group update found, downloading it now"
             Remove-Item -Path $Folder -Recurse -Force -ErrorAction Ignore
-            Save-OSDCloudOfflineUpdate -ImageFileName $ImageFileName -DestinationDirectory $UpdateDirectory -Group $Group
+            Save-OSDCloudOfflineUpdate -ImageFileName $ImageFileName -ImagePath $ImagePath -DestinationDirectory $UpdateDirectory -Group $Group
         }
     }
 

@@ -1051,20 +1051,24 @@ function Invoke-OSDCloudCLI {
         }
         #endregion
 
+        #region Offline updates download
+        # Starts before the image download so both run together. A custom or Azure image is already on disk, so it is read directly
+        if ($Global:OSDCloud.OfflineUpdates -eq $true -and $Global:OSDCloud.IsWinPE -eq $true) {
+            $OfflineUpdateImagePath = if ($Global:OSDCloud.ImageFileDestination) { [string]$Global:OSDCloud.ImageFileDestination.FullName } else { '' }
+            Write-DarkGrayHost "[i] Offline updates: downloading the latest cumulative updates in the background"
+            $OfflineUpdateJob = Start-Job -ArgumentList (Join-Path $MyInvocation.MyCommand.Module.ModuleBase 'OSD.psd1'), $Global:OSDCloud.ImageFileName, $OfflineUpdateImagePath -ScriptBlock {
+                param($ModulePath, $ImageFileName, $ImagePath)
+                Import-Module -Name $ModulePath -Force
+                & (Get-Module -Name OSD) { param($Name, $Path) Save-OSDCloudOfflineUpdate -ImageFileName $Name -ImagePath $Path } $ImageFileName $ImagePath
+            }
+        }
+        #endregion
         #region WindowsImage Download
         if (!($Global:OSDCloud.ImageFileDestination) -and ($Global:OSDCloud.ImageFileUrl)) {
             Write-SectionHeader "Download Operating System"
             Write-DarkGrayHost "$($Global:OSDCloud.ImageFileUrl)"
 
             $null = New-Item -Path 'C:\OSDCloud\OS' -ItemType Directory -Force -ErrorAction Ignore
-            if ($Global:OSDCloud.OfflineUpdates -eq $true -and $Global:OSDCloud.IsWinPE -eq $true) {
-                Write-DarkGrayHost "[i] Offline updates: downloading the latest cumulative updates in the background"
-                $OfflineUpdateJob = Start-Job -ArgumentList (Join-Path $MyInvocation.MyCommand.Module.ModuleBase 'OSD.psd1'), $Global:OSDCloud.ImageFileName -ScriptBlock {
-                    param($ModulePath, $ImageFileName)
-                    Import-Module -Name $ModulePath -Force
-                    & (Get-Module -Name OSD) { param($Name) Save-OSDCloudOfflineUpdate -ImageFileName $Name } $ImageFileName
-                }
-            }
             if (Test-WebConnection -Uri $Global:OSDCloud.ImageFileUrl) {
                 if ($Global:OSDCloud.ImageFileName) {
                     #=================================================
@@ -1360,7 +1364,7 @@ function Invoke-OSDCloudCLI {
         if ($Global:OSDCloud.OfflineUpdates -eq $true -and $Global:OSDCloud.IsWinPE -eq $true) {
             Write-SectionHeader 'Add offline updates'
             try {
-                Add-OSDCloudOfflineUpdate -ImageFileName $Global:OSDCloud.ImageFileName -Job $OfflineUpdateJob
+                Add-OSDCloudOfflineUpdate -ImageFileName $Global:OSDCloud.ImageFileName -ImagePath ([string]$Global:OSDCloud.ImageFileDestination.FullName) -Job $OfflineUpdateJob
             }
             catch {
                 Write-Warning "[$(Get-Date -format s)] Offline updates failed, Windows Update will catch up later. $_"
