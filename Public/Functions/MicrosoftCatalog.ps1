@@ -527,7 +527,7 @@ function Get-MsUpCatUpdate {
         [Alias('OperatingSystem')]
         [string]$OS = 'Windows 11',
 
-        [ValidateSet('x64','x86')]
+        [ValidateSet('x64','x86','arm64')]
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
@@ -595,7 +595,9 @@ function Get-MsUpCatUpdate {
             #=================================================
             #	Exclude
             #=================================================
-            $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -notmatch 'arm64'}
+            # arm64 updates have arm64 in the title, x64 and x86 ones do not
+            if ($Arch -eq 'arm64') { $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match 'arm64'} }
+            else { $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -notmatch 'arm64'} }
             #=================================================
             #	OperatingSystem
             #=================================================
@@ -1075,7 +1077,7 @@ function Save-MsUpCatUpdate {
         [Alias('OperatingSystem')]
         [string]$OS = 'Windows 11',
 
-        [ValidateSet('x64','x86')]
+        [ValidateSet('x64','x86','arm64')]
         [Alias('Architecture')]
         [string]$Arch = 'x64',
 
@@ -1143,7 +1145,9 @@ function Save-MsUpCatUpdate {
             #=================================================
             #	Exclude
             #=================================================
-            $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -notmatch 'arm64'}
+            # arm64 updates have arm64 in the title, x64 and x86 ones do not
+            if ($Arch -eq 'arm64') { $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -match 'arm64'} }
+            else { $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -notmatch 'arm64'} }
             $CatalogUpdate = $CatalogUpdate | Where-Object {$_.Title -notmatch 'Dynamic'}
             #=================================================
             #	OperatingSystem
