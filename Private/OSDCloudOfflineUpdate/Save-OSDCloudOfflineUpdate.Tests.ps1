@@ -36,6 +36,14 @@ Describe 'Save-OSDCloudOfflineUpdate' {
         Should -Invoke Save-MsUpCatUpdate -Times 1 -ParameterFilter { $Build -eq '26H2' -and $Arch -eq 'x64' -and $Category -eq 'LCU' }
     }
 
+    It 'reads the last image of a Microsoft ESD, not Windows Setup Media at index 1' {
+        Mock Get-WindowsImage { [pscustomobject]@{ ImageIndex = 1 }; [pscustomobject]@{ ImageIndex = 2 }; [pscustomobject]@{ ImageIndex = 6 } } -ParameterFilter { -not $Index }
+        Mock Get-WindowsImage { [pscustomobject]@{ Version = '10.0.26300.9974'; Architecture = 9 } } -ParameterFilter { $Index -eq 6 }
+        Mock Get-WindowsImage { [pscustomobject]@{ Version = ''; Architecture = 9 } } -ParameterFilter { $Index -eq 1 }
+        Save-OSDCloudOfflineUpdate -ImagePath 'C:\OSDCloud\OS\custom-image.esd' -DestinationDirectory $TestDrive
+        Should -Invoke Save-MsUpCatUpdate -Times 2 -ParameterFilter { $Build -eq '26H2' }
+    }
+
     It 'skips an image whose release is unknown' {
         Mock Get-WindowsImage { [pscustomobject]@{ Version = '10.0.29999.1'; Architecture = 9 } }
         Save-OSDCloudOfflineUpdate -ImagePath 'D:\OSDCloud\OS\install.wim' -DestinationDirectory $TestDrive -WarningAction SilentlyContinue

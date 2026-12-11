@@ -46,8 +46,10 @@ function Save-OSDCloudOfflineUpdate {
     if ($ImagePath) {
         if (-not $ImageFileName) { $ImageFileName = Split-Path -Path $ImagePath -Leaf }
         # A custom image can have any name, so ask the image (Architecture 12 is ARM64)
+        # The last index is always an edition; index 1 of a Microsoft ESD is Windows Setup Media, which has no Windows build
         try {
-            $Image = Get-WindowsImage -ImagePath $ImagePath -Index 1 -ErrorAction Stop
+            $LastIndex = (Get-WindowsImage -ImagePath $ImagePath -ErrorAction Stop | Measure-Object -Property ImageIndex -Maximum).Maximum
+            $Image = Get-WindowsImage -ImagePath $ImagePath -Index $LastIndex -ErrorAction Stop
             if ([string]$Image.Version -match '^\d+\.\d+\.(?<Build>\d{5})') { $Build = $Matches.Build }
             if ([int]$Image.Architecture -eq 12) { $Arch = 'arm64' }
         }
